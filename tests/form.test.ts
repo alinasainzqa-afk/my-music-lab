@@ -75,7 +75,7 @@ describe('song form operations', () => {
     expect(firsts(s)).toEqual(['C5', 'D5', 'G5', 'A5']);
     expect(chordAtMeasure(s)).toEqual(['C', 'Dm', 'G7', 'Am']);
     expect(sectionRanges(s).map((r) => `${r.name}:${r.start}`)).toEqual(['A:0', 'C:2']);
-    expect(() => deleteMeasures(s, 0, 4)).toThrow(/at least one measure/);
+    expect(() => deleteMeasures(s, 0, 4)).toThrow(/al menos un compás/);
   });
   it('moving a section reorders music and marks', () => {
     const s0 = song();
@@ -96,8 +96,8 @@ describe('song form operations', () => {
     expect(firsts(s).at(-1)).toBe('C5');
   });
   it('validation catches sections outside the score or on the same measure', () => {
-    expect(errors({ ...song(), sections: [{ id: 'x', name: 'Z', start: 9 }] })[0]).toMatch(/outside the score/);
-    expect(errors({ ...song(), sections: [{ id: 'x', name: 'A', start: 0 }, { id: 'y', name: 'B', start: 0 }] })[0]).toMatch(/Two sections/);
+    expect(errors({ ...song(), sections: [{ id: 'x', name: 'Z', start: 9 }] })[0]).toMatch(/fuera de la partitura/);
+    expect(errors({ ...song(), sections: [{ id: 'x', name: 'A', start: 0 }, { id: 'y', name: 'B', start: 0 }] })[0]).toMatch(/Dos secciones/);
   });
 });
 
@@ -119,7 +119,7 @@ describe('progression ↔ score', () => {
   it('key signatures come from the tonic spelling', () => {
     const k = (t: string, mode: 'major' | 'minor' = 'major') => keyFifthsOf({ tonic: parseChord(t)!.root, mode });
     expect([k('C'), k('G'), k('F'), k('Bb'), k('F#'), k('Gb'), k('A', 'minor'), k('E', 'minor'), k('D', 'minor'), k('Eb', 'minor'), k('D#', 'minor')]).toEqual([0, 1, -1, -2, 6, -6, 0, 1, -1, -6, 6]);
-    expect(() => k('G#')).toThrow(/more than seven/);
+    expect(() => k('G#')).toThrow(/más de siete/);
   });
   it('a progression becomes chord symbols over full measures, with an arranged bass line', () => {
     const p = defaultProgression('jazz-swing');

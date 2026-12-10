@@ -5,7 +5,7 @@
 import { BassStyle, arrangeBass } from '../domain/arrange';
 import { ChordSymbol, chordName, parseChord } from '../domain/chords';
 import { PPQ, measureTicks } from '../domain/duration';
-import { Key, Progression } from '../domain/harmony';
+import { Key, Progression, keyLabel } from '../domain/harmony';
 import { Score, createScore, newId } from '../domain/score';
 import { getInstrument } from '../domain/instruments';
 import { fifthsOf } from '../domain/transpose';
@@ -13,7 +13,7 @@ import { fifthsOf } from '../domain/transpose';
 /** Key signature of a key, from the tonic's spelling on the line of fifths (G♭ major = 6♭, F♯ major = 6♯). */
 export function keyFifthsOf(k: Key): number {
   const f = fifthsOf({ ...k.tonic, octave: 4 }) - (k.mode === 'minor' ? 3 : 0);
-  if (f < -7 || f > 7) throw new Error(`${chordName({ root: k.tonic, kind: '' })} ${k.mode} needs more than seven sharps or flats; use its enharmonic key`);
+  if (f < -7 || f > 7) throw new Error(`${keyLabel(k)} necesita más de siete sostenidos o bemoles; usá su tonalidad enarmónica`);
   return f;
 }
 
@@ -39,12 +39,12 @@ export function progressionToScore(p: Progression, o: DevelopOptions): { score: 
   for (let t = 0; t < times; t++)
     for (const c of p.chords) {
       const parsed = parseChord(c.symbol);
-      if (!parsed) throw new Error(`Not a chord: ${c.symbol}`);
+      if (!parsed) throw new Error(`No es un acorde: ${c.symbol}`);
       chords.push({ ...parsed, id: newId('h'), measureIndex: Math.floor(beat / 4), offset: (beat % 4) * PPQ });
       beat += c.beats;
     }
   score = { ...score, chords };
-  const explanation = [`${p.chords.length} chord${p.chords.length === 1 ? '' : 's'}${times > 1 ? ` × ${times}` : ''} written as chord symbols over ${measures} measures of 4/4, in ${keyLabelOf(p.key)}.`, `An empty ${getInstrument(melody).name.toLowerCase()} staff is ready for the melody.`];
+  const explanation = [`${p.chords.length} acorde${p.chords.length === 1 ? '' : 's'}${times > 1 ? ` × ${times}` : ''} escritos como cifrado en ${measures} compases de 4/4, en ${keyLabel(p.key)}.`, `Hay un pentagrama vacío de ${getInstrument(melody).name.toLowerCase()} listo para la melodía.`];
   if (o.bass) {
     const r = arrangeBass(score, o.bass);
     score = r.score;
@@ -53,7 +53,6 @@ export function progressionToScore(p: Progression, o: DevelopOptions): { score: 
   return { score, explanation };
 }
 
-const keyLabelOf = (k: Key) => `${chordName({ root: k.tonic, kind: '' })} ${k.mode}`;
 
 /** The chords of measures [from, to) as a progression (beats between consecutive symbols). */
 export function scoreProgression(s: Score, from: number, to: number, key: Key): Progression {

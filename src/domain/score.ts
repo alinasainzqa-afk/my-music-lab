@@ -187,5 +187,8 @@ export const KEY_NAMES_MINOR: Record<number, string> = {
   0: 'A', 1: 'E', 2: 'B', 3: 'F♯', 4: 'C♯', 5: 'G♯', 6: 'D♯', 7: 'A♯',
 };
 export function keyName(fifths: number, mode: Mode): string {
-  return `${(mode === 'major' ? KEY_NAMES_MAJOR : KEY_NAMES_MINOR)[fifths]} ${mode}`;
+  // Letter names → solfège for display ("Si♭ mayor")
+  const letter = (mode === 'major' ? KEY_NAMES_MAJOR : KEY_NAMES_MINOR)[fifths];
+  const solfeo: Record<string, string> = { C: 'Do', D: 'Re', E: 'Mi', F: 'Fa', G: 'Sol', A: 'La', B: 'Si' };
+  return `${solfeo[letter[0]]}${letter.slice(1)} ${mode === 'major' ? 'mayor' : 'menor'}`;
 }

@@ -56,9 +56,9 @@ describe('skill model', () => {
     const ev = [...seedEvidence(NOW, id), ...answers('int.sixths', [0, 0, 1, 0, 1, 0, 0, 1])];
     const r = recommendations(ev, NOW);
     expect(r[0].concept.id).toBe('int.sixths');
-    expect(r[0].reason).toMatch(/5 of your last 8/);
+    expect(r[0].reason).toMatch(/5 de tus últimas 8/);
     expect(r.every((x) => x.reason.length > 20 && x.drill)).toBe(true);
-    expect(r.some((x) => /3 years ago/.test(x.reason))).toBe(true);
+    expect(r.some((x) => /hace 3 años/.test(x.reason))).toBe(true);
     // one card per drill and reason: the stale interval groups are merged
     const stale = r.find((x) => x.drill === 'interval' && x.priority === 2)!;
     expect(stale.also.length).toBeGreaterThan(0);
@@ -172,6 +172,8 @@ describe('drills', () => {
       const p = fromMidi(q.reading!.midi, 0);
       expect(p.alter).toBe(0);
       expect(q.answer).toBe(p.step);
+      expect(q.item).toBe(`bass:${p.step}${p.octave}`); // stable key across UI languages
+      expect(check(q, p.step).givenLabel).toBe(q.options!.find((o) => o.id === p.step)!.label);
       expect(readingMusicXML('bass', q.reading!.midi)).toContain(`<step>${p.step}</step><octave>${p.octave}</octave>`);
     }
   });
@@ -185,7 +187,7 @@ describe('drills', () => {
     expect(check(q, String(t + 0.2)).score).toBe(1);
     expect(check(q, String(t - 0.4)).score).toBe(0.5);
     expect(check(q, String(t + 1)).score).toBe(0);
-    expect(check(q, 'NaN').explanation).toMatch(/No stable pitch/);
+    expect(check(q, 'NaN').explanation).toMatch(/No se detectó una altura estable/);
   });
 
   it('wrong answers explain the difference and let you hear your answer', () => {
@@ -193,7 +195,7 @@ describe('drills', () => {
     const wrong = q.options!.find((o) => o.id !== q.answer)!.id;
     const r = check(q, wrong);
     expect(r.score).toBe(0);
-    expect(r.explanation).toMatch(/semitones/);
+    expect(r.explanation).toMatch(/semitonos/);
     const heard = r.compareCues!.flatMap((c) => c.midis);
     expect(Math.abs(heard[1] - heard[0])).toBe(INTERVAL_DEFS.find((d) => d.id === wrong)!.semis);
   });

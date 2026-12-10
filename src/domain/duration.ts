@@ -97,8 +97,11 @@ export function restDurations(start: number, length: number, ts: TimeSignature):
   return out;
 }
 
+/** Spanish names of the note values */
+export const DURATION_NAME: Record<DurationType, string> = { whole: 'redonda', half: 'blanca', quarter: 'negra', eighth: 'corchea', '16th': 'semicorchea', '32nd': 'fusa' };
+
 export function durationLabel(d: Duration): string {
-  return `${d.type}${'.'.repeat(d.dots)}`;
+  return `${DURATION_NAME[d.type]}${d.dots ? ' con ' + (d.dots === 2 ? 'doble puntillo' : 'puntillo') : ''}`;
 }
 
 /**

@@ -36,7 +36,7 @@ export type EditResult = { score: Score; cursor: Cursor };
 
 function partIndex(s: Score, partId: string): number {
   const i = s.parts.findIndex((p) => p.id === partId);
-  if (i < 0) throw new EditError(`No part ${partId}`);
+  if (i < 0) throw new EditError(`No existe la parte ${partId}`);
   return i;
 }
 
@@ -78,7 +78,7 @@ function advance(s: Score, c: Cursor): EditResult {
 export function writeEvent(s: Score, c: Cursor, ev: MusicEvent): EditResult {
   const pi = partIndex(s, c.partId);
   const m = s.parts[pi].measures[c.measureIndex];
-  if (!m) throw new EditError('Cursor outside the score');
+  if (!m) throw new EditError('El cursor está fuera de la partitura');
   const ts = s.timeSig;
   const total = measureTicks(ts);
   const starts = onsets(m, ts);
@@ -87,7 +87,7 @@ export function writeEvent(s: Score, c: Cursor, ev: MusicEvent): EditResult {
   const len = eventTicks(ev, ts);
   if (start + len > total) {
     throw new EditError(
-      `That value doesn't fit: ${(total - start) / 960} beats (quarters) left in measure ${c.measureIndex + 1}. Ties across barlines are planned.`,
+      `Esa figura no entra: quedan ${(total - start) / 960} tiempos (negras) en el compás ${c.measureIndex + 1}.`,
     );
   }
   let j = idx;
@@ -120,14 +120,14 @@ function updateEvent(s: Score, c: Cursor, fn: (e: MusicEvent) => MusicEvent): Sc
   const pi = partIndex(s, c.partId);
   const m = s.parts[pi].measures[c.measureIndex];
   const e = m?.events[c.eventIndex];
-  if (!e) throw new EditError('Nothing selected');
+  if (!e) throw new EditError('No hay nada seleccionado');
   const events = m.events.slice();
   events[c.eventIndex] = fn(e);
   return replaceMeasure(s, pi, c.measureIndex, { ...m, events });
 }
 
 function requireNote(e: MusicEvent): NoteEvent {
-  if (e.kind !== 'note') throw new EditError('Select a note first');
+  if (e.kind !== 'note') throw new EditError('Primero seleccioná una nota');
   return e;
 }
 
@@ -182,7 +182,7 @@ export function deleteEvent(s: Score, c: Cursor): Score {
 /** Change the value of the selected event, keeping its pitches. */
 export function changeDuration(s: Score, c: Cursor, d: Duration): EditResult {
   const e = getEvent(s, c);
-  if (!e) throw new EditError('Nothing selected');
+  if (!e) throw new EditError('No hay nada seleccionado');
   if (e.kind === 'note') {
     const r = writeEvent(s, c, { ...e, duration: d, tieToNext: false });
     return { score: r.score, cursor: { ...c } };
@@ -222,7 +222,7 @@ export function nextCursor(s: Score, c: Cursor): Cursor | null {
  */
 export function tieForward(s: Score, c: Cursor, d: Duration): EditResult {
   const e = getEvent(s, c);
-  if (!e || e.kind !== 'note') throw new EditError('Select a note to tie from');
+  if (!e || e.kind !== 'note') throw new EditError('Seleccioná la nota desde la que sale la ligadura');
   const next = advance(s, c);
   const r = writeNote(next.score, next.cursor, e.pitches, d);
   const score = updateEvent(r.score, c, (x) => ({ ...(x as NoteEvent), tieToNext: true }));
@@ -238,7 +238,7 @@ export function addMeasures(s: Score, n: number): Score {
 
 export function removeLastMeasure(s: Score): Score {
   const n = s.parts[0]?.measures.length ?? 0;
-  if (n <= 1) throw new EditError('A score needs at least one measure');
+  if (n <= 1) throw new EditError('Una partitura necesita al menos un compás');
   return trimMarks({ ...s, parts: s.parts.map((p) => ({ ...p, measures: p.measures.slice(0, -1) })) }, n - 1);
 }
 
@@ -265,7 +265,7 @@ export function sectionRanges(s: Score): (Section & { end: number })[] {
 /** Set, rename or remove (name null) the section starting at a measure. */
 export function setSection(s: Score, start: number, name: string | null, note?: string): Score {
   const n = s.parts[0]?.measures.length ?? 0;
-  if (start < 0 || start >= n) throw new EditError('That measure is outside the score');
+  if (start < 0 || start >= n) throw new EditError('Ese compás está fuera de la partitura');
   const rest = (s.sections ?? []).filter((x) => x.start !== start);
   if (name === null || !name.trim()) return { ...s, sections: rest };
   const old = (s.sections ?? []).find((x) => x.start === start);
@@ -290,7 +290,7 @@ function shiftMarks(s: Score, from: number, delta: number): Score {
 /** Insert empty measures before `at` (at = measure count appends). Marks after the insertion point move with their music. */
 export function insertMeasures(s: Score, at: number, count: number): Score {
   const n = s.parts[0]?.measures.length ?? 0;
-  if (at < 0 || at > n || count < 1) throw new EditError('Cannot insert there');
+  if (at < 0 || at > n || count < 1) throw new EditError('No se puede insertar ahí');
   const shifted = shiftMarks(s, at, count);
   return { ...shifted, parts: shifted.parts.map((p) => ({ ...p, measures: [...p.measures.slice(0, at), ...Array.from({ length: count }, emptyMeasure), ...p.measures.slice(at)] })) };
 }
@@ -298,8 +298,8 @@ export function insertMeasures(s: Score, at: number, count: number): Score {
 /** Delete measures [from, to). Marks inside are removed; later ones move back. */
 export function deleteMeasures(s: Score, from: number, to: number): Score {
   const n = s.parts[0]?.measures.length ?? 0;
-  if (from < 0 || to > n || to <= from) throw new EditError('Nothing to delete');
-  if (to - from >= n) throw new EditError('A score needs at least one measure');
+  if (from < 0 || to > n || to <= from) throw new EditError('No hay nada para borrar');
+  if (to - from >= n) throw new EditError('Una partitura necesita al menos un compás');
   const k = to - from;
   const inside = (m: number) => m >= from && m < to;
   const back = (m: number) => (m >= to ? m - k : m);
@@ -334,7 +334,7 @@ export function copyMeasures(s: Score, from: number, to: number, at: number): Sc
 /** Duplicate a section right after itself ("play the chorus twice"); the copy gets a primed name (A → A′). */
 export function duplicateSection(s: Score, sectionId: string): Score {
   const r = sectionRanges(s).find((x) => x.id === sectionId);
-  if (!r) throw new EditError('Section not found');
+  if (!r) throw new EditError('No se encontró la sección');
   const out = copyMeasures(s, r.start, r.end, r.end);
   const name = r.name + '′';
   return { ...out, sections: [...(out.sections ?? []), { id: newId('sec'), name, start: r.end }].sort((a, b) => a.start - b.start) };
@@ -343,7 +343,7 @@ export function duplicateSection(s: Score, sectionId: string): Score {
 /** Remove a section and its measures. */
 export function deleteSection(s: Score, sectionId: string): Score {
   const r = sectionRanges(s).find((x) => x.id === sectionId);
-  if (!r) throw new EditError('Section not found');
+  if (!r) throw new EditError('No se encontró la sección');
   return deleteMeasures(s, r.start, r.end);
 }
 
@@ -353,7 +353,7 @@ export function deleteSection(s: Score, sectionId: string): Score {
  */
 export function reorderMeasures(s: Score, order: number[]): Score {
   const n = s.parts[0]?.measures.length ?? 0;
-  if (order.length !== n || new Set(order).size !== n) throw new EditError('Not a reordering of the measures');
+  if (order.length !== n || new Set(order).size !== n) throw new EditError('No es un reordenamiento de los compases');
   const to = new Map(order.map((old, i) => [old, i]));
   const m = (old: number) => to.get(old)!;
   const out: Score = { ...s, parts: s.parts.map((p) => ({ ...p, measures: order.map((old) => p.measures[old]) })) };
@@ -369,10 +369,10 @@ export function reorderMeasures(s: Score, order: number[]): Score {
 export function moveSection(s: Score, sectionId: string, beforeId: string | null): Score {
   const rs = sectionRanges(s);
   const r = rs.find((x) => x.id === sectionId);
-  if (!r) throw new EditError('Section not found');
+  if (!r) throw new EditError('No se encontró la sección');
   const n = s.parts[0]?.measures.length ?? 0;
   const target = beforeId === null ? n : rs.find((x) => x.id === beforeId)?.start;
-  if (target === undefined) throw new EditError('Target section not found');
+  if (target === undefined) throw new EditError('No se encontró la sección de destino');
   if (target >= r.start && target <= r.end) return s;
   const all = Array.from({ length: n }, (_, i) => i);
   const block = all.slice(r.start, r.end);
@@ -407,12 +407,12 @@ export function setScoreMeta(
   patch: Partial<Pick<Score, 'title' | 'composer' | 'tempoBpm' | 'keyFifths' | 'mode' | 'timeSig'>>,
 ): Score {
   if (patch.timeSig && (patch.timeSig.beats !== s.timeSig.beats || patch.timeSig.beatType !== s.timeSig.beatType)) {
-    if (hasNotes(s)) throw new EditError('Changing the meter of a score with notes (rebarring) is planned. Start a new score for now.');
+    if (hasNotes(s)) throw new EditError('Cambiar el compás de una partitura que ya tiene notas (rebarrado) está planeado. Por ahora, empezá una partitura nueva.');
     const parts = s.parts.map((p) => ({ ...p, measures: p.measures.map(() => emptyMeasure()) }));
     return { ...s, ...patch, parts, chords: [] };
   }
   if (patch.tempoBpm !== undefined && (patch.tempoBpm < 20 || patch.tempoBpm > 400)) {
-    throw new EditError('Tempo must be between 20 and 400 BPM');
+    throw new EditError('El tempo tiene que estar entre 20 y 400 BPM');
   }
   return { ...s, ...patch };
 }
@@ -568,7 +568,7 @@ function patchNotes(s: Score, partId: string, patch: Map<string, Partial<NoteEve
  */
 export function toggleSlur(s: Score, c: Cursor): { score: Score; message: string } {
   const e = getEvent(s, c);
-  if (e?.kind !== 'note') throw new EditError('Select a note to slur from');
+  if (e?.kind !== 'note') throw new EditError('Seleccioná la nota donde empieza la ligadura');
   const notes = partNotes(s, c.partId);
   const k = notes.findIndex((x) => x.e.id === e.id);
   const findStop = (from: number) => notes.findIndex((x, j) => j > from && x.e.slurStop);
@@ -577,14 +577,14 @@ export function toggleSlur(s: Score, c: Cursor): { score: Score; message: string
     const stop = findStop(k);
     patch.set(e.id, { slurStart: false });
     if (stop >= 0) patch.set(notes[stop].e.id, { ...(patch.get(notes[stop].e.id) ?? {}), slurStop: false });
-    return { score: patchNotes(s, c.partId, patch), message: 'Slur removed' };
+    return { score: patchNotes(s, c.partId, patch), message: 'Ligadura quitada' };
   }
   const next = notes[k + 1];
-  if (!next) throw new EditError('A slur needs a following note');
+  if (!next) throw new EditError('Una ligadura necesita una nota siguiente');
   if (e.slurStop) {
     patch.set(e.id, { slurStop: false });
     patch.set(next.e.id, { slurStop: true });
-    return { score: patchNotes(s, c.partId, patch), message: 'Slur extended to the next note' };
+    return { score: patchNotes(s, c.partId, patch), message: 'Ligadura extendida a la nota siguiente' };
   }
   // Inside another slur? Slurs don't nest.
   let open = false;
@@ -592,15 +592,15 @@ export function toggleSlur(s: Score, c: Cursor): { score: Score; message: string
     if (notes[j].e.slurStart) open = true;
     if (notes[j].e.slurStop) open = false;
   }
-  if (open) throw new EditError('This note is already under a slur (slurs cannot nest)');
+  if (open) throw new EditError('Esta nota ya está bajo una ligadura (no se pueden anidar)');
   patch.set(e.id, { slurStart: true });
   patch.set(next.e.id, { slurStop: true });
-  return { score: patchNotes(s, c.partId, patch), message: 'Slur to the next note (press again on its last note to extend it)' };
+  return { score: patchNotes(s, c.partId, patch), message: 'Ligadura a la nota siguiente (apretá de nuevo en su última nota para extenderla)' };
 }
 
 export function setPartTab(s: Score, partId: string, on: boolean): Score {
   const p = s.parts[partIndex(s, partId)];
-  if (on && !getInstrument(p.instrumentId).tuning) throw new EditError(`${p.name} has no tablature`);
+  if (on && !getInstrument(p.instrumentId).tuning) throw new EditError(`${p.name} no tiene tablatura`);
   return updatePart(s, partId, { tab: on } as Partial<Part>);
 }
 

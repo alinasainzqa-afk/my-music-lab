@@ -14,7 +14,7 @@ export class MicPitch {
   }
 
   async start(onReading: (r: PitchReading | null, t: number) => void): Promise<void> {
-    if (!navigator.mediaDevices?.getUserMedia) throw new Error('This browser does not offer microphone access.');
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error('Este navegador no da acceso al micrófono.');
     this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
     this.ctx = new AudioContext();
     const src = this.ctx.createMediaStreamSource(this.stream);

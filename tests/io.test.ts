@@ -87,9 +87,9 @@ describe('MusicXML', () => {
     expect(score.keyFifths).toBe(-1);
     expect(score.timeSig).toEqual({ beats: 3, beatType: 4 });
     expect(validateScore(score).filter((i) => i.level === 'error')).toEqual([]);
-    expect(warnings.join('\n')).toMatch(/pickup/);
-    expect(warnings.join('\n')).toMatch(/voice 1/);
-    expect(warnings.join('\n')).toMatch(/mapped to Violin/);
+    expect(warnings.join('\n')).toMatch(/anacrusa/);
+    expect(warnings.join('\n')).toMatch(/voz 1/);
+    expect(warnings.join('\n')).toMatch(/asignada a Violín/);
   });
 });
 
@@ -153,6 +153,6 @@ describe('persistence', () => {
     const repo = new ProjectRepository(new MusicLabDB(`test-${Math.random()}`));
     const p = await repo.create({ score: sample() });
     p.score.parts[0].measures[0].events.pop();
-    await expect(repo.save(p)).rejects.toThrow(/invalid/);
+    await expect(repo.save(p)).rejects.toThrow(/inválida/);
   });
 });

@@ -1,19 +1,19 @@
-import { PitchClass, pcName, pcSemitone } from '../domain/chords';
+import { PitchClass, nota, pcSemitone } from '../domain/chords';
 import { ScaleChoice } from '../domain/harmony';
 
 export type Board = 'violin' | 'guitar' | 'bass' | 'keys';
 export const BOARDS: { id: Board; label: string }[] = [
-  { id: 'violin', label: 'Violin' },
-  { id: 'guitar', label: 'Guitar' },
-  { id: 'bass', label: 'Bass' },
-  { id: 'keys', label: 'Keyboard' },
+  { id: 'violin', label: 'Violín' },
+  { id: 'guitar', label: 'Guitarra' },
+  { id: 'bass', label: 'Bajo' },
+  { id: 'keys', label: 'Teclado' },
 ];
 
 /** Open strings, highest first (as you look at TAB). */
 const STRINGS: Record<Exclude<Board, 'keys'>, { midi: number; name: string }[]> = {
-  violin: [{ midi: 76, name: 'E' }, { midi: 69, name: 'A' }, { midi: 62, name: 'D' }, { midi: 55, name: 'G' }],
-  guitar: [{ midi: 64, name: 'e' }, { midi: 59, name: 'B' }, { midi: 55, name: 'G' }, { midi: 50, name: 'D' }, { midi: 45, name: 'A' }, { midi: 40, name: 'E' }],
-  bass: [{ midi: 43, name: 'G' }, { midi: 38, name: 'D' }, { midi: 33, name: 'A' }, { midi: 28, name: 'E' }],
+  violin: [{ midi: 76, name: 'Mi' }, { midi: 69, name: 'La' }, { midi: 62, name: 'Re' }, { midi: 55, name: 'Sol' }],
+  guitar: [{ midi: 64, name: 'Mi' }, { midi: 59, name: 'Si' }, { midi: 55, name: 'Sol' }, { midi: 50, name: 'Re' }, { midi: 45, name: 'La' }, { midi: 40, name: 'Mi' }],
+  bass: [{ midi: 43, name: 'Sol' }, { midi: 38, name: 'Re' }, { midi: 33, name: 'La' }, { midi: 28, name: 'Mi' }],
 };
 
 export type Role = 'root' | 'chord' | 'tension' | 'avoid';
@@ -49,7 +49,7 @@ export function markScale(choice: ScaleChoice, chordRoot: PitchClass): Marked[] 
 
 export function Fingerboard({ board, marks, labels, highlight }: { board: Board; marks: Marked[]; labels: 'names' | 'degrees'; highlight?: number | null }) {
   const at = (m: number) => marks.find((x) => pcSemitone(x.pc) === ((m % 12) + 12) % 12);
-  const label = (x: Marked) => (labels === 'names' ? pcName(x.pc) : x.degree);
+  const label = (x: Marked) => (labels === 'names' ? nota(x.pc) : x.degree);
   if (board === 'keys') return <div className="fb-scroll"><Keys marks={marks} at={at} label={label} highlight={highlight} /></div>;
   const strings = STRINGS[board];
   const frets = board === 'violin' ? 12 : 15;
@@ -61,7 +61,7 @@ export function Fingerboard({ board, marks, labels, highlight }: { board: Board;
   const markers = board === 'violin' ? [2, 4, 5, 7, 9, 12] : [3, 5, 7, 9, 12, 15];
   return (
     <div className="fb-scroll">
-    <svg className="fingerboard" viewBox={`0 0 ${W} ${H + 18}`} role="img" aria-label={`${board} fingerboard`}>
+    <svg className="fingerboard" viewBox={`0 0 ${W} ${H + 18}`} role="img" aria-label={`diapasón de ${BOARDS.find((b) => b.id === board)!.label.toLowerCase()}`}>
       <rect x={left + 10} y={top - 8} width={W - left - 10} height={H - top * 2 + 16} rx="4" className="fb-wood" />
       {board !== 'violin' && Array.from({ length: frets + 1 }, (_, i) => <line key={i} x1={left + 18 + i * fw} x2={left + 18 + i * fw} y1={top - 8} y2={H - top + 8} className={i === 0 ? 'fb-nut' : 'fb-fret'} />)}
       {board === 'violin' && <line x1={left + 18} x2={left + 18} y1={top - 8} y2={H - top + 8} className="fb-nut" />}
@@ -105,7 +105,7 @@ function Keys({ at, label, highlight }: { marks: Marked[]; at: (m: number) => Ma
   const w = 900 / whites.length;
   const xOf = (m: number) => whites.indexOf(m) * w;
   return (
-    <svg className="fingerboard keys" viewBox="0 0 900 120" role="img" aria-label="keyboard">
+    <svg className="fingerboard keys" viewBox="0 0 900 120" role="img" aria-label="teclado">
       {whites.map((m) => {
         const x = at(m);
         return (

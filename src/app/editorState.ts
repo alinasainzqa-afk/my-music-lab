@@ -97,7 +97,7 @@ export function editorReducer(st: EditorState, a: EditorAction): EditorState {
     }
     case 'undo': {
       const prev = st.past.at(-1);
-      if (!prev) return { ...st, message: { text: 'Nothing to undo', level: 'info' } };
+      if (!prev) return { ...st, message: { text: 'No hay nada para deshacer', level: 'info' } };
       return {
         ...st,
         past: st.past.slice(0, -1),
@@ -112,7 +112,7 @@ export function editorReducer(st: EditorState, a: EditorAction): EditorState {
     }
     case 'redo': {
       const next = st.future[0];
-      if (!next) return { ...st, message: { text: 'Nothing to redo', level: 'info' } };
+      if (!next) return { ...st, message: { text: 'No hay nada para rehacer', level: 'info' } };
       return {
         ...st,
         past: [...st.past, st.present],

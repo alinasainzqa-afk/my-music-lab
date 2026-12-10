@@ -149,7 +149,7 @@ describe('tablature', () => {
     let s = base('guitar');
     s = writeNote(s, at(s), ['F2', 'A#4'].map(P), dur('whole')).score;
     s = setPartTab(s, s.parts[0].id, true);
-    expect(validateScore(s).some((i) => i.message.includes('no playable fingering'))).toBe(true);
+    expect(validateScore(s).some((i) => i.message.includes('digitación posible'))).toBe(true);
   });
 });
 
@@ -257,9 +257,9 @@ describe('MIDI import (draft)', () => {
     expect(lead[2].tieToNext).toBe(true);
     const tl = buildTimeline(s).notes.filter((n) => n.partId === s.parts[0].id);
     expect(tl.map((n) => [n.startTick, n.durationTicks])).toEqual([[0, 960], [960, 960], [960, 960], [1920, 1920]]);
-    expect(r.warnings[0]).toMatch(/Draft transcription/);
-    expect(r.warnings.join('\n')).toMatch(/Drum track/);
-    expect(r.warnings.join('\n')).toMatch(/mapped to Electric Bass by its register/);
+    expect(r.warnings[0]).toMatch(/Transcripción borrador/);
+    expect(r.warnings.join('\n')).toMatch(/Pista de batería/);
+    expect(r.warnings.join('\n')).toMatch(/asignada a Bajo eléctrico por su registro/);
     expect(r.onGridPercent).toBeGreaterThanOrEqual(80);
   });
   it('round-trips our own MIDI export note-for-note', () => {
@@ -331,10 +331,10 @@ describe('arranger', () => {
     const r = adaptPart(s, s.parts[0].id, 'melodica');
     const notes = allNotes(r.score, 1).map((n) => pitchName(n.pitches[0]));
     expect(notes).toEqual(['E5', 'G5', 'A5', 'C6']);
-    expect(r.explanation[0]).toMatch(/4 of 4 notes fit/);
+    expect(r.explanation[0]).toMatch(/4 de 4 notas entran/);
   });
 
   it('asks for chord symbols when there are none', () => {
-    expect(() => arrangeBass(base(), 'roots')).toThrow(/chord symbols/);
+    expect(() => arrangeBass(base(), 'roots')).toThrow(/agregá cifrado/);
   });
 });

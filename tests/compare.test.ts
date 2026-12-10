@@ -27,7 +27,7 @@ describe('version diff', () => {
     const b = shiftSemitones(a, at(a, 1, 2), 1); // A5 → A♯5 on beat 3 of m.2
     const d = diffScores(a, b);
     expect(d.changedMeasures).toEqual([1]);
-    expect(d.measures[0]).toMatchObject({ measureIndex: 1, where: 'Violin', details: ['beat 3: A5 quarter → A♯5 quarter'] });
+    expect(d.measures[0]).toMatchObject({ measureIndex: 1, where: 'Violin', details: ['tiempo 3: La5 negra → La♯5 negra'] });
     expect(d.aEvents.size).toBe(1);
     expect(d.bEvents.size).toBe(1);
   });
@@ -42,10 +42,10 @@ describe('version diff', () => {
     b = { ...b, tempoBpm: 120 };
     const d = diffScores(a, b);
     expect(d.global).toContain('Tempo: ♩=96 → ♩=120');
-    expect(d.global).toContain('Part added: Electric Bass');
+    expect(d.global).toContain('Parte agregada: Bajo eléctrico');
     const where = d.measures.map((m) => `${m.measureIndex + 1}:${m.where}`);
-    expect(where).toEqual(expect.arrayContaining(['1:Violin', '2:Violin', '2:Chord symbols', '2:Repeats']));
-    expect(d.measures.find((m) => m.where === 'Violin' && m.measureIndex === 0)!.details[0]).toBe('beat 1: D5 quarter → D5 half');
+    expect(where).toEqual(expect.arrayContaining(['1:Violin', '2:Violin', '2:Cifrado', '2:Repeticiones']));
+    expect(d.measures.find((m) => m.where === 'Violin' && m.measureIndex === 0)!.details[0]).toBe('tiempo 1: Re5 negra → Re5 blanca');
     expect(d.measures.find((m) => m.where === 'Violin' && m.measureIndex === 1)!.details[0]).toMatch(/\[f\]/);
   });
 
@@ -53,7 +53,7 @@ describe('version diff', () => {
     const a = melody();
     const b = transposeScore(a, INTERVALS.M2).score;
     const d = diffScores(a, b);
-    expect(d.global).toContain('Key: D major → E major');
+    expect(d.global).toContain('Tonalidad: Re mayor → Mi mayor');
     expect(d.changedMeasures).toEqual([0, 1]);
     expect(d.bEvents.size).toBe(8);
   });

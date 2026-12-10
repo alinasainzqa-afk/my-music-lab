@@ -9,15 +9,15 @@ import type { DrillKind } from './drills';
 export type Dimension = 'familiarity' | 'theory' | 'recognition' | 'execution' | 'application';
 export const DIMENSIONS: Dimension[] = ['familiarity', 'theory', 'recognition', 'execution', 'application'];
 export const DIMENSION_LABEL: Record<Dimension, string> = {
-  familiarity: 'Familiarity',
-  theory: 'Theory',
-  recognition: 'Recognition',
-  execution: 'Execution',
-  application: 'Application',
+  familiarity: 'Familiaridad',
+  theory: 'Teoría',
+  recognition: 'Reconocimiento',
+  execution: 'Ejecución',
+  application: 'Aplicación',
 };
 
-export type Area = 'Intervals' | 'Chords' | 'Harmony' | 'Melody' | 'Reading' | 'Voice' | 'Instruments' | 'Theory';
-export const AREAS: Area[] = ['Intervals', 'Chords', 'Harmony', 'Melody', 'Reading', 'Voice', 'Theory', 'Instruments'];
+export type Area = 'Intervalos' | 'Acordes' | 'Armonía' | 'Melodía' | 'Lectura' | 'Voz' | 'Instrumentos' | 'Teoría';
+export const AREAS: Area[] = ['Intervalos', 'Acordes', 'Armonía', 'Melodía', 'Lectura', 'Voz', 'Teoría', 'Instrumentos'];
 
 export interface Concept {
   id: string;
@@ -35,168 +35,168 @@ export interface Concept {
 
 export const CONCEPTS: Concept[] = [
   {
-    id: 'int.seconds', area: 'Intervals', name: 'Seconds (m2, M2)', drills: ['interval'],
-    summary: 'Half and whole steps: the raw material of every melody.',
+    id: 'int.seconds', area: 'Intervalos', name: 'Segundas (2m, 2M)', drills: ['interval'],
+    summary: 'Semitonos y tonos: la materia prima de cualquier melodía.',
     lesson: [
-      'A minor second is one semitone (E–F, B–C), a major second two (C–D). Melodies move mostly by seconds, so recognising them is less about the interval in isolation and more about hearing which step of the scale you are on.',
-      'Listen for tension: the minor second rubs hard when played together (harmonic) and leans strongly when played in sequence, the way a leading tone pulls to the tonic.',
+      'Una segunda menor es un semitono (Mi–Fa, Si–Do); una segunda mayor, dos (Do–Re). Las melodías se mueven sobre todo por segundas, así que reconocerlas tiene menos que ver con el intervalo aislado y más con escuchar en qué grado de la escala estás.',
+      'Escuchá la tensión: la segunda menor raspa fuerte cuando suena junta (armónica) y se inclina mucho cuando suena en sucesión, como la sensible que tira hacia la tónica.',
     ],
   },
   {
-    id: 'int.thirds', area: 'Intervals', name: 'Thirds (m3, M3)', drills: ['interval'],
-    summary: 'The interval that decides major or minor.',
+    id: 'int.thirds', area: 'Intervalos', name: 'Terceras (3m, 3M)', drills: ['interval'],
+    summary: 'El intervalo que decide si es mayor o menor.',
     lesson: [
-      'A minor third spans three semitones, a major third four. Stacked thirds build every chord in tonal music, and the lower third of a triad is what makes it major or minor.',
-      'On guitar the G and B strings are a major third apart (every other adjacent pair is a fourth). Harmonically, the major third sounds bright and settled, the minor third darker. Melodically, the minor third is the "calling" interval of many folk tunes.',
+      'Una tercera menor abarca tres semitonos; una mayor, cuatro. Apilando terceras se construyen todos los acordes de la música tonal, y la tercera de abajo de una tríada es la que la hace mayor o menor.',
+      'En la guitarra, la 3ª y la 2ª cuerda (Sol y Si) están a una tercera mayor (los demás pares vecinos están a una cuarta). En armonía, la tercera mayor suena luminosa y asentada, la menor más oscura. En melodía, la tercera menor es el intervalo "de llamada" de muchas canciones populares.',
     ],
   },
   {
-    id: 'int.perfect', area: 'Intervals', name: 'Perfect intervals (P4, P5, P8)', drills: ['interval'],
-    summary: 'The open, hollow intervals that tune instruments.',
+    id: 'int.perfect', area: 'Intervalos', name: 'Intervalos justos (4J, 5J, 8J)', drills: ['interval'],
+    summary: 'Los intervalos abiertos, huecos, con los que se afinan los instrumentos.',
     lesson: [
-      'Fourth (5 semitones), fifth (7) and octave (12) are called perfect because they stay consonant in their basic form and turn diminished or augmented when altered, never major or minor.',
-      'Your violin is tuned in fifths (G–D–A–E), so the fifth is likely the interval you have heard most. The fourth is the same pair of notes inverted: guitar strings E–A–D–G are tuned in fourths. If you are unsure between the two, ask whether the top note sounds like home (fourth upward, as in a V–I bass) or the bottom note does (fifth).',
+      'La cuarta (5 semitonos), la quinta (7) y la octava (12) se llaman justas porque en su forma básica son consonantes, y al alterarse pasan a disminuidas o aumentadas, nunca a mayores o menores.',
+      'Tu violín está afinado en quintas (Sol–Re–La–Mi), así que la quinta es probablemente el intervalo que más escuchaste. La cuarta es el mismo par de notas invertido: las cuerdas graves de la guitarra (Mi–La–Re–Sol) están afinadas en cuartas. Si dudás entre las dos, preguntate si la nota de arriba suena a casa (cuarta ascendente, como un bajo V–I) o si es la de abajo (quinta).',
     ],
   },
   {
-    id: 'int.tritone', area: 'Intervals', name: 'Tritone', drills: ['interval'], requires: ['int.perfect'],
-    summary: 'Six semitones: the unstable heart of the dominant seventh.',
+    id: 'int.tritone', area: 'Intervalos', name: 'Tritono', drills: ['interval'], requires: ['int.perfect'],
+    summary: 'Seis semitonos: el corazón inestable de la séptima de dominante.',
     lesson: [
-      'The tritone (augmented fourth or diminished fifth, six semitones) splits the octave exactly in half. Inverted, it is still a tritone.',
-      'It sits between the 3rd and the 7th of every dominant seventh chord (B–F in G7), and its resolution inward (B→C, F→E) is the engine of the V7–I cadence. Hear it as a fifth that is "one semitone short" or a fourth that is "one too wide".',
+      'El tritono (cuarta aumentada o quinta disminuida, seis semitonos) parte la octava justo a la mitad. Invertido, sigue siendo un tritono.',
+      'Está entre la 3ª y la 7ª de todo acorde de séptima de dominante (Si–Fa en G7), y su resolución hacia adentro (Si→Do, Fa→Mi) es el motor de la cadencia V7–I. Escuchalo como una quinta "a la que le falta un semitono" o una cuarta "que se pasó de ancha".',
     ],
   },
   {
-    id: 'int.sixths', area: 'Intervals', name: 'Sixths (m6, M6)', drills: ['interval'], requires: ['int.thirds'],
-    summary: 'Inverted thirds: warm and wide.',
+    id: 'int.sixths', area: 'Intervalos', name: 'Sextas (6m, 6M)', drills: ['interval'], requires: ['int.thirds'],
+    summary: 'Terceras invertidas: cálidas y amplias.',
     lesson: [
-      'A minor sixth is eight semitones, a major sixth nine. They are the inversions of the major and minor third respectively (C–E is a major third; E–C above is a minor sixth).',
-      'Sixths are the classic interval of double stops and second-violin harmony lines. Tip: if you can hear the third that the sixth inverts, flip it mentally; major sixth ↔ minor third.',
+      'Una sexta menor son ocho semitonos; una mayor, nueve. Son las inversiones de la tercera mayor y la tercera menor (Do–Mi es una tercera mayor; Mi–Do de arriba es una sexta menor).',
+      'Las sextas son el intervalo clásico de las dobles cuerdas y de las segundas voces del segundo violín. Truco: si escuchás la tercera que la sexta invierte, dala vuelta mentalmente; sexta mayor ↔ tercera menor.',
     ],
   },
   {
-    id: 'int.sevenths', area: 'Intervals', name: 'Sevenths (m7, M7)', drills: ['interval'], requires: ['int.sixths'],
-    summary: 'Almost an octave: the colour of seventh chords.',
+    id: 'int.sevenths', area: 'Intervalos', name: 'Séptimas (7m, 7M)', drills: ['interval'], requires: ['int.sixths'],
+    summary: 'Casi una octava: el color de los acordes de séptima.',
     lesson: [
-      'A minor seventh is ten semitones, a major seventh eleven: one tone and one semitone short of the octave.',
-      'The minor seventh is the 7th of dominant and minor seventh chords and sounds open and bluesy. The major seventh is one semitone below the octave and sounds tense but sweet, the colour of maj7 chords. Comparing against the octave helps: "nearly there" (M7) versus "a step short" (m7).',
+      'Una séptima menor son diez semitonos y una mayor once: a un tono y a un semitono de la octava.',
+      'La séptima menor es la 7ª de los acordes de dominante y de los menores con séptima, y suena abierta, blusera. La séptima mayor queda a un semitono de la octava y suena tensa pero dulce, el color de los maj7. Compararla con la octava ayuda: "casi llega" (7M) contra "le falta un paso" (7m).',
     ],
   },
   {
-    id: 'ch.triads', area: 'Chords', name: 'Triad qualities', drills: ['chord'],
-    summary: 'Major, minor, diminished, augmented.',
+    id: 'ch.triads', area: 'Acordes', name: 'Calidad de las tríadas', drills: ['chord'],
+    summary: 'Mayor, menor, disminuida, aumentada.',
     lesson: [
-      'A triad is two stacked thirds. Major = M3 + m3, minor = m3 + M3, diminished = m3 + m3, augmented = M3 + M3. The fifth is perfect in major and minor, diminished in the diminished triad and augmented in the augmented one.',
-      'Diminished sounds compressed and wants to resolve, the vii° of major keys. Augmented sounds unresolved and symmetrical: every inversion has the same shape, so it has no clear root by ear.',
+      'Una tríada son dos terceras apiladas. Mayor = 3M + 3m, menor = 3m + 3M, disminuida = 3m + 3m, aumentada = 3M + 3M. La quinta es justa en la mayor y la menor, disminuida en la disminuida y aumentada en la aumentada.',
+      'La disminuida suena comprimida y quiere resolver: es el vii° de las tonalidades mayores. La aumentada suena sin resolver y simétrica: todas sus inversiones tienen la misma forma, así que de oído no tiene una fundamental clara.',
     ],
   },
   {
-    id: 'ch.sevenths', area: 'Chords', name: 'Seventh chords', drills: ['chord'], requires: ['ch.triads', 'int.sevenths'],
-    summary: 'maj7, 7, m7, m7♭5, dim7: the vocabulary of jazz and much pop.',
+    id: 'ch.sevenths', area: 'Acordes', name: 'Acordes de séptima', drills: ['chord'], requires: ['ch.triads', 'int.sevenths'],
+    summary: 'maj7, 7, m7, m7♭5, dim7: el vocabulario del jazz y de mucho pop.',
     lesson: [
-      'Add a third on top of a triad: major triad + M7 = maj7 (C E G B); major triad + m7 = dominant 7 (C E G B♭); minor triad + m7 = m7 (C E♭ G B♭); diminished triad + m7 = half-diminished m7♭5 (C E♭ G♭ B♭); diminished triad + dim7 = fully diminished dim7 (C E♭ G♭ B𝄫).',
-      'By ear: the dominant 7 has the tritone and wants to move; maj7 is still and glossy; m7 is soft; m7♭5 is dark and leaning (the ii of a minor ii–V); dim7 is symmetrical and tense, the "silent film" chord.',
+      'Sumale una tercera arriba a una tríada: tríada mayor + 7M = maj7 (Do Mi Sol Si); tríada mayor + 7m = séptima de dominante (Do Mi Sol Si♭); tríada menor + 7m = m7 (Do Mi♭ Sol Si♭); tríada disminuida + 7m = semidisminuido m7♭5 (Do Mi♭ Sol♭ Si♭); tríada disminuida + 7ª disminuida = disminuido dim7 (Do Mi♭ Sol♭ Si𝄫).',
+      'De oído: el de dominante tiene el tritono y quiere moverse; el maj7 es quieto y brillante; el m7 es suave; el m7♭5 es oscuro y se inclina (es el ii de un ii–V menor); el dim7 es simétrico y tenso, el acorde "de cine mudo".',
     ],
   },
   {
-    id: 'h.scale-degrees', area: 'Harmony', name: 'Scale degrees (tonal centre)', drills: ['degree'],
-    summary: 'Hearing each note by its function in the key.',
+    id: 'h.scale-degrees', area: 'Armonía', name: 'Grados de la escala (centro tonal)', drills: ['degree'],
+    summary: 'Escuchar cada nota por su función en la tonalidad.',
     lesson: [
-      'Relative ear training works best through function: after hearing a cadence, every note of the key has a recognisable role. 1 is rest, 5 is stable but open, 3 colours the key, 7 pulls up to 1, 4 leans down to 3, 2 and 6 want to step to their neighbours.',
-      'This is the skill that lets you play by ear, transpose on the fly and learn melodies quickly. It transfers better than interval recognition, because in music you rarely hear intervals in isolation.',
+      'El oído relativo se entrena mejor a través de la función: después de escuchar una cadencia, cada nota de la tonalidad tiene un papel reconocible. El 1 es reposo, el 5 es estable pero abierto, el 3 le da color a la tonalidad, el 7 tira hacia el 1, el 4 se inclina hacia el 3, y el 2 y el 6 quieren ir a sus vecinos.',
+      'Es la habilidad que te deja tocar de oído, transportar sobre la marcha y aprender melodías rápido. Se transfiere mejor que reconocer intervalos, porque en la música rara vez escuchás intervalos aislados.',
     ],
   },
   {
-    id: 'h.chromatic-degrees', area: 'Harmony', name: 'Chromatic degrees', drills: ['degree'], requires: ['h.scale-degrees'],
-    summary: '♭3, ♯4, ♭6, ♭7, ♭2: borrowed and blue notes.',
+    id: 'h.chromatic-degrees', area: 'Armonía', name: 'Grados cromáticos', drills: ['degree'], requires: ['h.scale-degrees'],
+    summary: '♭3, ♯4, ♭6, ♭7, ♭2: notas prestadas y blue notes.',
     lesson: [
-      'Notes outside the major scale have characteristic effects. ♭3 and ♭7 are the blue notes of blues and rock. ♭6 and ♭3 borrowed from the parallel minor darken a major key, as in the iv chord in a major tune. ♯4 is the Lydian colour and the leading tone of the dominant. ♭2 is the Phrygian and flamenco colour.',
-      'Hear each as a distortion of a diatonic neighbour: ♭3 is a lowered 3, ♯4 an anxious step up from 4.',
+      'Las notas fuera de la escala mayor tienen efectos característicos. ♭3 y ♭7 son las blue notes del blues y el rock. ♭6 y ♭3, prestadas del homónimo menor, oscurecen una tonalidad mayor, como el acorde iv en un tema mayor. ♯4 es el color lidio y la sensible del dominante. ♭2 es el color frigio y flamenco.',
+      'Escuchá cada una como una deformación de una vecina diatónica: ♭3 es un 3 bajado, ♯4 un paso ansioso hacia arriba desde el 4.',
     ],
   },
   {
-    id: 'h.progressions', area: 'Harmony', name: 'Diatonic progressions', drills: ['progression'], requires: ['h.scale-degrees'],
-    summary: 'Hearing I, ii, iii, IV, V, vi in context.',
+    id: 'h.progressions', area: 'Armonía', name: 'Progresiones diatónicas', drills: ['progression'], requires: ['h.scale-degrees'],
+    summary: 'Escuchar I, ii, iii, IV, V, vi en contexto.',
     lesson: [
-      'Follow the bass first: most progressions are recognisable from the root movement. Then confirm the quality: major chords on I, IV and V, minor on ii, iii and vi.',
-      'Functional groups help when you hesitate. Tonic (I, vi, iii) is at rest, subdominant (IV, ii) moves away, dominant (V, V7) needs to return. I–V–vi–IV, ii–V–I and I–vi–IV–V account for an enormous share of popular music.',
+      'Seguí primero el bajo: la mayoría de las progresiones se reconocen por el movimiento de las fundamentales. Después confirmá la calidad: mayores en I, IV y V; menores en ii, iii y vi.',
+      'Los grupos funcionales ayudan cuando dudás. Tónica (I, vi, iii) es reposo, subdominante (IV, ii) se aleja, dominante (V, V7) necesita volver. I–V–vi–IV, ii–V–I y I–vi–IV–V explican una parte enorme de la música popular.',
     ],
   },
   {
-    id: 'h.cadences', area: 'Harmony', name: 'Cadences', drills: [], requires: ['h.progressions'], selfLog: ['application'],
-    summary: 'Authentic, plagal, half and deceptive endings.',
+    id: 'h.cadences', area: 'Armonía', name: 'Cadencias', drills: [], requires: ['h.progressions'], selfLog: ['application'],
+    summary: 'Finales auténticos, plagales, semicadencias y cadencias rotas.',
     lesson: [
-      'Authentic: V(7)–I, the full stop. Plagal: IV–I, the "amen". Half: ends on V, a comma or question. Deceptive: V–vi, the expected resolution swerves.',
-      'In orchestral parts you met these from inside the texture. Now listen for where a phrase lands; that tells you the cadence even before you name the chords.',
+      'Auténtica: V(7)–I, el punto final. Plagal: IV–I, el "amén". Semicadencia: termina en V, una coma o una pregunta. Rota: V–vi, la resolución esperada se desvía.',
+      'En las partes de orquesta las conociste desde adentro de la textura. Ahora escuchá dónde aterriza una frase: eso te dice la cadencia antes incluso de nombrar los acordes.',
     ],
   },
   {
-    id: 'mel.dictation', area: 'Melody', name: 'Melodic dictation', drills: ['dictation'], requires: ['h.scale-degrees'],
-    summary: 'Writing down short melodies by ear.',
+    id: 'mel.dictation', area: 'Melodía', name: 'Dictado melódico', drills: ['dictation'], requires: ['h.scale-degrees'],
+    summary: 'Escribir melodías cortas de oído.',
     lesson: [
-      'Dictation combines scale-degree hearing with short-term memory. Sing the phrase back first (silently is fine), find the tonic, then work out the contour (up, down, step or leap) before naming notes.',
-      'Start from strong notes: the first and last notes and the highest and lowest are easiest to fix. Fill in the steps between them afterwards.',
+      'El dictado combina escuchar grados con memoria de corto plazo. Primero cantá la frase (en silencio sirve), encontrá la tónica y después sacá el contorno (sube, baja, grado o salto) antes de nombrar notas.',
+      'Empezá por las notas fuertes: la primera y la última, y la más aguda y la más grave, son las más fáciles de fijar. Después completá los pasos entre ellas.',
     ],
   },
   {
-    id: 'read.treble', area: 'Reading', name: 'Treble clef reading', drills: ['reading'], selfLog: ['execution'],
-    summary: 'Instant note names in the G clef, including ledger lines.',
+    id: 'read.treble', area: 'Lectura', name: 'Lectura en clave de Sol', drills: ['reading'], selfLog: ['execution'],
+    summary: 'Nombrar las notas al instante en clave de Sol, líneas adicionales incluidas.',
     lesson: [
-      'You have read the G clef for years, so this is about speed and ledger lines. Anchor points: G4 on the second line, the C one ledger line below the staff (middle C), A5 one ledger line above.',
-      'For violin, the high ledger lines (E6 and above) are where reading tends to slow down after a break.',
+      'Leés clave de Sol hace años, así que esto es velocidad y líneas adicionales. Puntos de referencia: Sol4 en la segunda línea, el Do una línea adicional abajo del pentagrama (Do central), La5 una línea adicional arriba.',
+      'En el violín, las líneas adicionales agudas (Mi6 para arriba) son donde la lectura suele frenarse después de un parate.',
     ],
   },
   {
-    id: 'read.bass', area: 'Reading', name: 'Bass clef reading', drills: ['reading'], selfLog: ['execution'],
-    summary: 'The F clef, for bass parts and piano left hand.',
+    id: 'read.bass', area: 'Lectura', name: 'Lectura en clave de Fa', drills: ['reading'], selfLog: ['execution'],
+    summary: 'La clave de Fa, para partes de bajo y la mano izquierda del piano.',
     lesson: [
-      'The F clef marks F3 on the fourth line, between its two dots. Lines from the bottom are G B D F A; spaces are A C E G.',
-      'Shortcut from treble: at the same position on the staff, the bass-clef name is two letters higher than the treble-clef name (bottom line: E in treble, G in bass; top line: F in treble, A in bass). Middle C sits one ledger line above the bass staff. Electric bass and guitar parts sound an octave lower than written, which is why their clefs carry a small 8.',
+      'La clave de Fa marca el Fa3 en la cuarta línea, entre sus dos puntos. Las líneas, de abajo hacia arriba, son Sol Si Re Fa La; los espacios, La Do Mi Sol.',
+      'Atajo desde la clave de Sol: en la misma posición del pentagrama, la nota en clave de Fa está dos notas más arriba que en clave de Sol (primera línea: Mi en Sol, Sol en Fa; quinta línea: Fa en Sol, La en Fa). El Do central queda una línea adicional arriba del pentagrama. Las partes de bajo eléctrico y de guitarra suenan una octava más grave de lo escrito; por eso sus claves llevan un 8 chiquito.',
     ],
   },
   {
-    id: 'voice.pitch', area: 'Voice', name: 'Pitch matching (singing)', drills: ['sing'],
-    summary: 'Singing a note you hear, or a given interval above it.',
+    id: 'voice.pitch', area: 'Voz', name: 'Entonar (cantar)', drills: ['sing'],
+    summary: 'Cantar una nota que escuchás, o un intervalo dado arriba de ella.',
     lesson: [
-      'Singing is the fastest way to internalise pitch: if you can sing an interval, you can recognise it. The exercise only checks how close you are, in cents (1/100 of a semitone), so ±25 cents counts as in tune and ±50 as close.',
-      'Pitch is analysed live in this tab. Nothing is recorded, stored or sent anywhere.',
+      'Cantar es la forma más rápida de interiorizar la altura: si podés cantar un intervalo, lo podés reconocer. El ejercicio solo mide qué tan cerca estás, en cents (1/100 de semitono): ±25 cents cuenta como afinado y ±50 como cerca.',
+      'La altura se analiza en vivo en esta pestaña. No se graba, no se guarda y no se manda a ningún lado.',
     ],
   },
   {
-    id: 'th.keys', area: 'Theory', name: 'Key signatures and the circle of fifths', drills: [],
-    summary: 'Which sharps and flats belong to which key.',
+    id: 'th.keys', area: 'Teoría', name: 'Armaduras y círculo de quintas', drills: [],
+    summary: 'Qué sostenidos y bemoles van en cada tonalidad.',
     lesson: [
-      'Sharps enter in fifths (F C G D A E B), flats in reverse (B E A D G C F). Major key with sharps: one semitone above the last sharp. Major key with flats: the second-to-last flat. The relative minor sits a minor third below.',
-      'Moving one step on the circle of fifths changes one accidental. That is why closely related keys (one step apart) modulate so smoothly.',
+      'Los sostenidos entran por quintas (Fa Do Sol Re La Mi Si); los bemoles al revés (Si Mi La Re Sol Do Fa). Tonalidad mayor con sostenidos: un semitono arriba del último sostenido. Con bemoles: el penúltimo bemol. La relativa menor está una tercera menor abajo.',
+      'Moverse un paso en el círculo de quintas cambia una sola alteración. Por eso las tonalidades vecinas (a un paso) modulan con tanta suavidad.',
     ],
   },
   {
-    id: 'th.modes', area: 'Theory', name: 'Modes of the major scale', drills: [], requires: ['th.keys'], selfLog: ['application'],
-    summary: 'Ionian to Locrian, and the one note that defines each.',
+    id: 'th.modes', area: 'Teoría', name: 'Modos de la escala mayor', drills: [], requires: ['th.keys'], selfLog: ['application'],
+    summary: 'De jónico a locrio, y la nota que define a cada uno.',
     lesson: [
-      'Each mode is the major scale started on another degree. More usefully, each is a major or minor scale with one characteristic note: Lydian = major with ♯4, Mixolydian = major with ♭7, Dorian = minor with ♮6, Phrygian = minor with ♭2, Aeolian = natural minor, Locrian = minor with ♭2 and ♭5.',
-      'That characteristic note is what to emphasise when improvising. The Improvisation module (Phase 5) will build exercises on it.',
+      'Cada modo es la escala mayor empezada en otro grado. Más útil todavía: cada uno es una escala mayor o menor con una nota característica. Lidio = mayor con ♯4, mixolidio = mayor con ♭7, dórico = menor con ♮6, frigio = menor con ♭2, eólico = menor natural, locrio = menor con ♭2 y ♭5.',
+      'Esa nota característica es la que hay que remarcar al improvisar. En Improvisación, la vista de escalas sobre el acorde te la muestra para cada acorde.',
     ],
   },
   {
-    id: 'inst.violin', area: 'Instruments', name: 'Violin', drills: [], selfLog: ['execution', 'application'],
-    summary: 'Technique and ensemble playing (self-reported).',
+    id: 'inst.violin', area: 'Instrumentos', name: 'Violín', drills: [], selfLog: ['execution', 'application'],
+    summary: 'Técnica y tocar en grupo (autoinformado).',
     lesson: [
-      'The app cannot hear your bowing or check your intonation on the instrument yet. Log your practice here to keep the picture honest. After a break, intonation in higher positions and bow control at slow tempos usually return last; scales in thirds and slow long tones are efficient for both.',
+      'La app todavía no puede escuchar tu arco ni chequear tu afinación en el instrumento. Registrá acá tu práctica para que el panorama sea honesto. Después de un parate, la afinación en posiciones altas y el control del arco en tempos lentos suelen ser lo último en volver; las escalas en terceras y las notas largas lentas sirven para las dos cosas.',
     ],
   },
   {
-    id: 'inst.guitar', area: 'Instruments', name: 'Guitar', drills: [], selfLog: ['execution', 'application'],
-    summary: 'Chords and comping (self-reported).',
+    id: 'inst.guitar', area: 'Instrumentos', name: 'Guitarra', drills: [], selfLog: ['execution', 'application'],
+    summary: 'Acordes y acompañamiento (autoinformado).',
     lesson: [
-      'Log practice here. The arranger in the score editor writes comping voicings on the top four strings with TAB, which makes good material for getting the left hand back: they move by small steps (voice leading).',
+      'Registrá acá tu práctica. El arreglador del editor escribe voicings de acompañamiento en las cuatro primeras cuerdas con tablatura, que es buen material para recuperar la mano izquierda: se mueven por pasos chicos (conducción de voces).',
     ],
   },
   {
-    id: 'inst.bass', area: 'Instruments', name: 'Electric bass', drills: [], selfLog: ['execution', 'application'], requires: ['read.bass'],
-    summary: 'Bass lines (self-reported).',
+    id: 'inst.bass', area: 'Instrumentos', name: 'Bajo eléctrico', drills: [], selfLog: ['execution', 'application'], requires: ['read.bass'],
+    summary: 'Líneas de bajo (autoinformado).',
     lesson: [
-      'The bass is tuned like the lowest four strings of a guitar, an octave down (E1 A1 D2 G2). The arranger can write bass lines from chord symbols in four styles. Reading the bass clef is the main new skill.',
+      'El bajo se afina como las cuatro cuerdas graves de la guitarra, una octava abajo (Mi1 La1 Re2 Sol2). El arreglador puede escribir líneas de bajo a partir del cifrado en cuatro estilos. La habilidad nueva principal es leer en clave de Fa.',
     ],
   },
 ];

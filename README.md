@@ -2,6 +2,8 @@
 
 A local-first personal music workstation. It is built in phases; see `docs/ROADMAP.md` and `docs/STATUS.md`.
 
+The interface is in Rioplatense Spanish: notes in solfège (Do, Si♭), chords in American symbols (A7, Dm7), degrees in Roman numerals. See TD-023.
+
 ## Run
 ```
 npm install

@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PlaybackPatch } from '../domain/instruments';
-import { fromMidi, pitchName } from '../domain/pitch';
+import { fromMidi } from '../domain/pitch';
+import { notaOct } from '../domain/chords';
 import { cuePlayer } from '../engine/audio';
 import { MicPitch } from '../engine/mic';
 import { HoldDetector, PitchReading } from '../engine/pitch-detect';
 import { renderSnippet } from '../engine/verovio';
-import { conceptById } from '../learning/concepts';
+import { DIMENSION_LABEL, conceptById } from '../learning/concepts';
 import {
   DEFAULT_SETTINGS, DRILLS, DrillKind, DrillProgress, DrillSettings, Question, Result, centsOff, check, drillInfo, generate, mulberry32, readingMusicXML, scaleMidi, updateProgress,
 } from '../learning/drills';
@@ -13,9 +14,9 @@ import { Evidence, WEIGHT } from '../learning/skills';
 import { LearningRepository } from '../persistence/db';
 
 const TIMBRES: { id: PlaybackPatch; label: string }[] = [
-  { id: 'keys', label: 'Keys (neutral)' },
-  { id: 'bowed', label: 'Violin-like' },
-  { id: 'plucked', label: 'Guitar-like' },
+  { id: 'keys', label: 'Teclado (neutro)' },
+  { id: 'bowed', label: 'Tipo violín' },
+  { id: 'plucked', label: 'Tipo guitarra' },
 ];
 
 export function EarTraining({ learning, initialDrill, onChanged }: { learning: LearningRepository; initialDrill?: DrillKind; onChanged?: () => void }) {
@@ -73,7 +74,7 @@ export function EarTraining({ learning, initialDrill, onChanged }: { learning: L
       const u = updateProgress(progress, r.score);
       await learning.saveProgress(u.progress);
       setAllProgress((a) => ({ ...a, [kind]: u.progress }));
-      if (u.change) setNotice(u.change === 'up' ? `Level up: ${drillInfo(kind).levels[u.progress.level - 1]}.` : `Back to level ${u.progress.level} (${drillInfo(kind).levels[u.progress.level - 1]}) to consolidate.`);
+      if (u.change) setNotice(u.change === 'up' ? `Subiste de nivel: ${drillInfo(kind).levels[u.progress.level - 1]}.` : `De vuelta al nivel ${u.progress.level} (${drillInfo(kind).levels[u.progress.level - 1]}) para afianzar.`);
       if (q.drill === 'reading') play(q.cues);
       onChanged?.();
     },
@@ -121,17 +122,17 @@ export function EarTraining({ learning, initialDrill, onChanged }: { learning: L
   return (
     <>
       <div className="toolbar">
-        <span className="title">Ear training</span>
-        <span className="muted">{session.answered ? `This session: ${session.right} of ${session.answered} right` : 'Space: play again · Enter: next · number keys answer'}</span>
+        <span className="title">Entrenamiento auditivo</span>
+        <span className="muted">{session.answered ? `Esta sesión: ${session.right} de ${session.answered} bien` : 'Espacio: volver a escuchar · Enter: siguiente · los números responden'}</span>
         <div className="grow" />
-        <label className="muted" style={{ display: 'flex', gap: 6, alignItems: 'center' }}>Sound
+        <label className="muted" style={{ display: 'flex', gap: 6, alignItems: 'center' }}>Sonido
           <select className="input" value={timbre} onChange={(e) => setTimbre(e.target.value as PlaybackPatch)} style={{ width: 140 }}>
             {TIMBRES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
           </select>
         </label>
       </div>
       <div className="learn-grid">
-        <aside className="drill-list" aria-label="Drills">
+        <aside className="drill-list" aria-label="Prácticas">
           {DRILLS.map((d) => {
             const p = allProgress[d.kind];
             const recent = p?.recent ?? [];
@@ -139,8 +140,8 @@ export function EarTraining({ learning, initialDrill, onChanged }: { learning: L
             return (
               <button key={d.kind} className={`drill ${d.kind === kind ? 'active' : ''}`} onClick={() => setKind(d.kind)}>
                 <div className="name">{d.name}</div>
-                <div className="muted">Level {p?.level ?? 1} · {d.levels[(p?.level ?? 1) - 1]}</div>
-                {recent.length > 0 && <div className="muted">{right} of last {recent.length} right at this level</div>}
+                <div className="muted">Nivel {p?.level ?? 1} · {d.levels[(p?.level ?? 1) - 1]}</div>
+                {recent.length > 0 && <div className="muted">{right} de las últimas {recent.length} bien en este nivel</div>}
               </button>
             );
           })}
@@ -152,7 +153,7 @@ export function EarTraining({ learning, initialDrill, onChanged }: { learning: L
               <p className="muted">{info.description}</p>
             </div>
             <label className="field" style={{ width: 230 }}>
-              <span>Level (adapts automatically)</span>
+              <span>Nivel (se ajusta solo)</span>
               <select className="input" value={progress.level} onChange={(e) => setLevel(Number(e.target.value))}>
                 {info.levels.map((l, i) => <option key={i} value={i + 1}>{i + 1}. {l}</option>)}
               </select>
@@ -161,16 +162,16 @@ export function EarTraining({ learning, initialDrill, onChanged }: { learning: L
           {kind === 'reading' && (
             <div className="row" style={{ gap: 6 }}>
               {(['treble', 'bass', 'both'] as const).map((c) => (
-                <button key={c} className={`btn sm ${settings.clefs === c ? 'on' : ''}`} onClick={() => { setSettings({ ...settings, clefs: c }); learning.profile().then((p) => learning.saveProfile({ ...p, clefs: c })); }}>{c === 'both' ? 'Both clefs' : `${c[0].toUpperCase()}${c.slice(1)} clef`}</button>
+                <button key={c} className={`btn sm ${settings.clefs === c ? 'on' : ''}`} onClick={() => { setSettings({ ...settings, clefs: c }); learning.profile().then((p) => learning.saveProfile({ ...p, clefs: c })); }}>{c === 'both' ? 'Las dos claves' : c === 'treble' ? 'Clave de Sol' : 'Clave de Fa'}</button>
               ))}
             </div>
           )}
           {notice && <div className="notice">{notice}</div>}
           {q && (
-            <section className="question" aria-label="Question">
+            <section className="question" aria-label="Pregunta">
               <div className="prompt">{q.prompt}</div>
               {q.drill !== 'reading' && q.drill !== 'sing' && (
-                <button className="btn" onClick={() => play(q.cues)} title="Space">▶ Play again <span className="kbd">Space</span></button>
+                <button className="btn" onClick={() => play(q.cues)} title="Space">▶ Escuchar de nuevo <span className="kbd">Espacio</span></button>
               )}
               {q.reading && <ReadingNote clef={q.reading.clef} midi={q.reading.midi} />}
               {q.drill === 'sing' ? (
@@ -196,20 +197,20 @@ export function EarTraining({ learning, initialDrill, onChanged }: { learning: L
               )}
               {result && (
                 <div className={`result ${result.correct ? 'ok' : result.score > 0 ? 'partial' : 'bad'}`} role="status">
-                  <div className="verdict">{result.correct ? 'Right' : result.score > 0 ? 'Partly right' : 'Not quite'}: {result.expectedLabel}{!result.correct && result.givenLabel ? <span className="muted"> · you: {result.givenLabel}</span> : null}</div>
+                  <div className="verdict">{result.correct ? 'Bien' : result.score > 0 ? 'En parte' : 'No del todo'}: {result.expectedLabel}{!result.correct && result.givenLabel ? <span className="muted"> · vos: {result.givenLabel}</span> : null}</div>
                   <p>{result.explanation}</p>
                   <div className="row" style={{ gap: 6 }}>
-                    <button className="btn" onClick={() => play(q.cues)}>Hear it again</button>
-                    {!result.correct && result.compareCues && <button className="btn" onClick={() => play(result.compareCues)}>Hear your answer</button>}
+                    <button className="btn" onClick={() => play(q.cues)}>Escuchar de nuevo</button>
+                    {!result.correct && result.compareCues && <button className="btn" onClick={() => play(result.compareCues)}>Escuchar tu respuesta</button>}
                     <div className="grow" />
-                    <button className="btn primary" onClick={() => next()} autoFocus>Next <span className="kbd">Enter</span></button>
+                    <button className="btn primary" onClick={() => next()} autoFocus>Siguiente <span className="kbd">Enter</span></button>
                   </div>
-                  <div className="muted" style={{ fontSize: 11 }}>Counts as evidence for {conceptById(q.conceptId)?.name} ({q.dimension}).</div>
+                  <div className="muted" style={{ fontSize: 11 }}>Cuenta como dato para {conceptById(q.conceptId)?.name} ({DIMENSION_LABEL[q.dimension].toLowerCase()}).</div>
                 </div>
               )}
             </section>
           )}
-          {history.length === 0 && !result && <p className="muted">First time with this drill: it starts at level 1 and moves up after 10 answers that are mostly right.</p>}
+          {history.length === 0 && !result && <p className="muted">Primera vez con esta práctica: arranca en el nivel 1 y sube después de 10 respuestas mayormente bien.</p>}
         </main>
       </div>
     </>
@@ -225,7 +226,7 @@ function ReadingNote({ clef, midi }: { clef: 'treble' | 'bass'; midi: number }) 
       live = false;
     };
   }, [clef, midi]);
-  return <div className="reading-note" aria-label="Note to read" dangerouslySetInnerHTML={{ __html: svg }} />;
+  return <div className="reading-note" aria-label="Nota para leer" dangerouslySetInnerHTML={{ __html: svg }} />;
 }
 
 function ProgressionInput({ q, given, setGiven, disabled, onSubmit }: { q: Question; given: string[]; setGiven: React.Dispatch<React.SetStateAction<string[]>>; disabled: boolean; onSubmit: () => void }) {
@@ -234,18 +235,18 @@ function ProgressionInput({ q, given, setGiven, disabled, onSubmit }: { q: Quest
     <div className="prog-input">
       {Array.from({ length: s.count }, (_, i) => (
         <div key={i} className="slot">
-          <div className="slot-label">Chord {i + 1}</div>
+          <div className="slot-label">Acorde {i + 1}</div>
           {i < s.given.length ? <div className="given">{s.given[i]}</div> : (
             <div className="row" style={{ gap: 4, flexWrap: 'wrap' }}>
               {s.options.map((o) => (
-                <button key={o.id} className={`btn sm ${given[i] === o.id ? 'on' : ''}`} disabled={disabled} aria-label={`Chord ${i + 1}: ${o.label}`}
+                <button key={o.id} className={`btn sm ${given[i] === o.id ? 'on' : ''}`} disabled={disabled} aria-label={`Acorde ${i + 1}: ${o.label}`}
                   onClick={() => setGiven((prev) => { const g = [...prev]; g[i] = o.id; return g; })}>{o.label}</button>
               ))}
             </div>
           )}
         </div>
       ))}
-      <button className="btn primary" disabled={disabled || given.filter(Boolean).length < s.count} onClick={onSubmit}>Check <span className="kbd">Enter</span></button>
+      <button className="btn primary" disabled={disabled || given.filter(Boolean).length < s.count} onClick={onSubmit}>Corregir <span className="kbd">Enter</span></button>
     </div>
   );
 }
@@ -253,23 +254,23 @@ function ProgressionInput({ q, given, setGiven, disabled, onSubmit }: { q: Quest
 function DictationInput({ q, given, onAdd, onUndo, disabled, onSubmit }: { q: Question; given: string[]; onAdd: (m: number) => void; onUndo: () => void; disabled: boolean; onSubmit: () => void }) {
   const d = q.dictation!;
   const keys = Array.from({ length: 25 }, (_, i) => d.tonic - 7 + i); // a fifth below the tonic to an octave and a sixth above
-  const names = given.map((m) => pitchName(fromMidi(Number(m), d.keyFifths)));
+  const names = given.map((m) => notaOct(fromMidi(Number(m), d.keyFifths)));
   return (
     <div className="dictation">
       <div className="notes">
         {Array.from({ length: d.length }, (_, i) => <span key={i} className={`slot-note ${i === 0 ? 'given' : ''}`}>{names[i] ?? '·'}</span>)}
       </div>
-      <div className="mini-keys" aria-label="Keyboard">
+      <div className="mini-keys" aria-label="Teclado">
         {keys.map((m) => {
           const black = [1, 3, 6, 8, 10].includes(m % 12);
-          return <button key={m} className={`mk ${black ? 'black' : ''} ${m === d.tonic ? 'tonic' : ''}`} disabled={disabled} title={pitchName(fromMidi(m, d.keyFifths))} onClick={() => onAdd(m)} />;
+          return <button key={m} className={`mk ${black ? 'black' : ''} ${m === d.tonic ? 'tonic' : ''}`} disabled={disabled} title={notaOct(fromMidi(m, d.keyFifths))} onClick={() => onAdd(m)} />;
         })}
       </div>
       <div className="row" style={{ gap: 6 }}>
-        <span className="muted">Keys 1–8 = scale degrees from the tonic (Alt for the octave below). Tonic is marked.</span>
+        <span className="muted">Teclas 1–8 = grados desde la tónica (Alt para la octava de abajo). La tónica está marcada.</span>
         <div className="grow" />
-        <button className="btn" disabled={disabled || given.length < 2} onClick={onUndo}>Undo <span className="kbd">⌫</span></button>
-        <button className="btn primary" disabled={disabled || given.length < d.length} onClick={onSubmit}>Check <span className="kbd">Enter</span></button>
+        <button className="btn" disabled={disabled || given.length < 2} onClick={onUndo}>Deshacer <span className="kbd">⌫</span></button>
+        <button className="btn primary" disabled={disabled || given.length < d.length} onClick={onSubmit}>Corregir <span className="kbd">Enter</span></button>
       </div>
     </div>
   );
@@ -305,7 +306,7 @@ function SingPanel({ q, disabled, onPlay, onHeld }: { q: Question; disabled: boo
       });
       setOn(true);
     } catch (e) {
-      setError((e as Error).name === 'NotAllowedError' ? 'Microphone permission was denied. You can allow it in the browser’s site settings.' : (e as Error).message);
+      setError((e as Error).name === 'NotAllowedError' ? 'Se negó el permiso del micrófono. Lo podés habilitar en la configuración del sitio del navegador.' : (e as Error).message);
     }
   };
   const stop = () => {
@@ -317,16 +318,16 @@ function SingPanel({ q, disabled, onPlay, onHeld }: { q: Question; disabled: boo
   return (
     <div className="sing">
       <div className="row" style={{ gap: 8 }}>
-        {!on ? <button className="btn primary" onClick={start}>Start microphone</button> : <button className="btn" onClick={stop}>Stop microphone</button>}
-        <button className="btn" onClick={onPlay}>▶ Reference</button>
-        <span className="muted">Analysed live in this tab: nothing is recorded, stored or sent.</span>
+        {!on ? <button className="btn primary" onClick={start}>Activar micrófono</button> : <button className="btn" onClick={stop}>Apagar micrófono</button>}
+        <button className="btn" onClick={onPlay}>▶ Referencia</button>
+        <span className="muted">Se analiza en vivo en esta pestaña: no se graba, no se guarda y no se manda nada.</span>
       </div>
       {error && <div className="notice error">{error}</div>}
       {on && (
-        <div className="meter" aria-label="Pitch meter">
+        <div className="meter" aria-label="Medidor de afinación">
           <div className="scale"><span>−50</span><span>0</span><span>+50</span></div>
           <div className="bar"><i style={{ left: `${50 + Math.max(-50, Math.min(50, c ?? 0))}%`, opacity: c === null ? 0.15 : 1 }} /></div>
-          <div className="now">{reading && reading.clarity >= 0.8 ? `${pitchName(fromMidi(Math.round(reading.midi), 0))} · ${c! > 0 ? '+' : ''}${c} cents` : 'Listening…'} {disabled ? '' : '· hold the note for about a second'}</div>
+          <div className="now">{reading && reading.clarity >= 0.8 ? `${notaOct(fromMidi(Math.round(reading.midi), 0))} · ${c! > 0 ? '+' : ''}${c} cents` : 'Escuchando…'} {disabled ? '' : '· sostené la nota más o menos un segundo'}</div>
         </div>
       )}
     </div>

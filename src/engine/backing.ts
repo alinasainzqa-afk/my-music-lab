@@ -200,7 +200,7 @@ export class TakeRecorder {
   stop(): Promise<Blob> {
     return new Promise((resolve, reject) => {
       const rec = this.rec;
-      if (!rec) return reject(new Error('Not recording'));
+      if (!rec) return reject(new Error('No se está grabando'));
       rec.onstop = () => {
         this.stream?.getTracks().forEach((t) => t.stop());
         this.stream = null;

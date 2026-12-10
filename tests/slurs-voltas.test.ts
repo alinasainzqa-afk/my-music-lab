@@ -40,7 +40,7 @@ describe('slurs', () => {
     let s = scale();
     s = toggleSlur(s, at(s, 0, 0)).score;
     s = toggleSlur(s, at(s, 0, 1)).score; // extend to B4
-    expect(() => toggleSlur(s, at(s, 0, 1))).toThrow(/cannot nest/);
+    expect(() => toggleSlur(s, at(s, 0, 1))).toThrow(/no se pueden anidar/);
     s = toggleSlur(s, at(s, 0, 2)).score; // B4 ends the first slur → extends it
     expect(flags(s).slice(0, 4)).toEqual(['(', '.', '.', ')']);
   });
@@ -48,7 +48,7 @@ describe('slurs', () => {
     let s = scale(1);
     s = toggleSlur(s, at(s, 0, 0)).score;
     s = writeNote(s, at(s, 0, 1), [parsePitch('A4')], dur('quarter')).score; // overwrite removes the stop
-    expect(warnings(s).some((w) => w.includes('never closed'))).toBe(true);
+    expect(warnings(s).some((w) => w.includes('nunca se cierra'))).toBe(true);
   });
   it('survive transposition, MusicXML round trip, and render in Verovio', async () => {
     let s = scale();
@@ -96,7 +96,7 @@ describe('1st and 2nd endings', () => {
   });
   it('warns when a 1st ending has no end-repeat', () => {
     const s = toggleVolta(createScore({ title: 'V', measures: 3, instruments: [{ id: 'violin', name: 'Violin' }] }), 1, 1);
-    expect(warnings(s).some((w) => w.includes('no end-repeat'))).toBe(true);
+    expect(warnings(s).some((w) => w.includes('no tiene barra de repetición'))).toBe(true);
   });
   it('round-trip through MusicXML and render as ending brackets', async () => {
     const s = voltaForm();

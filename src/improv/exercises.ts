@@ -2,7 +2,7 @@
  * Context exercises: a style, a progression and a concrete task. Task texts are computed from the actual
  * chords (in whatever key you chose), so the notes they name are always right.
  */
-import { chordTones, parseChord, pcName } from '../domain/chords';
+import { chordName, chordTones, nota, parseChord, pcName } from '../domain/chords';
 import { Key, Progression, ScaleId, keyLabel, scaleNotes } from '../domain/harmony';
 import { StyleId, defaultProgression } from './styles';
 
@@ -21,56 +21,56 @@ export interface Exercise {
 }
 
 const uniqueChords = (p: Progression) => [...new Set(p.chords.map((c) => c.symbol))].map((s) => parseChord(s)!);
-const names = (xs: { step: string; alter: number }[]) => xs.map((x) => pcName(x as never)).join(' ');
-const thirds = (p: Progression) => uniqueChords(p).map((c) => `${pcName(c.root)}${c.kind}: ${pcName(chordTones(c)[1])}`).join(', ');
+const names = (xs: { step: string; alter: number }[]) => xs.map((x) => nota(x as never)).join(' ');
+const thirds = (p: Progression) => uniqueChords(p).map((c) => `${chordName(c)}: ${nota(chordTones(c)[1])}`).join(', ');
 
 export const EXERCISES: Exercise[] = [
   {
     id: 'blues-pentatonic',
-    title: 'Minor pentatonic over a 12-bar blues, then aim for the 3rds',
+    title: 'Pentatónica menor sobre un blues de 12 compases, y después apuntar a las 3ª',
     style: 'blues-shuffle',
     progression: (k) => defaultProgression('blues-shuffle', k),
     focus: 'blues',
     concept: 'th.modes',
     task: (p) => [
-      `Play only ${pcName(p.key.tonic)} minor pentatonic (${names(scaleNotes(p.key.tonic, 'minor-pentatonic'))}) for two choruses. Short phrases, leave space.`,
-      `Then land on each chord's 3rd when the chord changes (${thirds(p)}). Those 3rds are not in the pentatonic: that's what makes the line follow the changes.`,
-      `Last chorus: bend or slide the ♭3 (${pcName(scaleNotes(p.key.tonic, 'blues')[1])}) up towards the major 3rd of the I7.`,
+      `Tocá solo la pentatónica menor de ${nota(p.key.tonic)} (${names(scaleNotes(p.key.tonic, 'minor-pentatonic'))}) durante dos vueltas. Frases cortas, dejá aire.`,
+      `Después caé en la 3ª de cada acorde cuando cambia (${thirds(p)}). Esas 3ª no están en la pentatónica: eso es lo que hace que la línea siga la armonía.`,
+      `Última vuelta: estirá o deslizá la ♭3 (${nota(scaleNotes(p.key.tonic, 'blues')[1])}) hacia la 3ª mayor del I7.`,
     ],
   },
   {
     id: 'ii-v-i-guide-tones',
-    title: 'Guide tones on ii–V–I',
+    title: 'Notas guía sobre ii–V–I',
     style: 'jazz-swing',
     progression: (k) => defaultProgression('jazz-swing', k),
     focus: 'dorian',
     concept: 'h.cadences',
     task: (p) => {
       const cs = uniqueChords(p);
-      const guide = cs.map((c) => `${pcName(c.root)}${c.kind}: ${pcName(chordTones(c)[1])}/${pcName(chordTones(c)[3] ?? chordTones(c)[2])}`).join(', ');
+      const guide = cs.map((c) => `${chordName(c)}: ${nota(chordTones(c)[1])}/${nota(chordTones(c)[3] ?? chordTones(c)[2])}`).join(', ');
       return [
-        `Play only the 3rd and 7th of each chord (${guide}), one per bar, in long notes.`,
-        'Notice how the 7th of each chord falls a half step to the 3rd of the next: that line is the harmony.',
-        'Then decorate: approach each guide tone from a half step below on the beat before.',
+        `Tocá solo la 3ª y la 7ª de cada acorde (${guide}), una por compás, en notas largas.`,
+        'Fijate cómo la 7ª de cada acorde baja un semitono a la 3ª del siguiente: esa línea es la armonía.',
+        'Después adorná: llegá a cada nota guía desde un semitono abajo, en el tiempo anterior.',
       ];
     },
   },
   {
     id: 'grunge-riff',
-    title: 'Write a two-bar riff that fits every power chord',
+    title: 'Escribí un riff de dos compases que funcione sobre todos los power chords',
     style: 'grunge',
     progression: (k) => defaultProgression('grunge', k),
     focus: 'minor-pentatonic',
     concept: 'inst.guitar',
     task: (p) => [
-      `Use ${pcName(p.key.tonic)} minor pentatonic on the low strings (${names(scaleNotes(p.key.tonic, 'minor-pentatonic'))}).`,
-      `Every chord root (${uniqueChords(p).map((c) => pcName(c.root)).join(', ')}) is in that scale, so a riff built from it fits the whole loop. Check by ear which notes clash with which chord.`,
-      'Keep the riff rhythmic: accents on the off-beats against the snare. Then save it as an idea (riff) with a recording.',
+      `Usá la pentatónica menor de ${nota(p.key.tonic)} en las cuerdas graves (${names(scaleNotes(p.key.tonic, 'minor-pentatonic'))}).`,
+      `Todas las fundamentales (${uniqueChords(p).map((c) => nota(c.root)).join(', ')}) están en esa escala, así que un riff hecho con ella encaja en toda la vuelta. Chequeá de oído qué notas chocan con qué acorde.`,
+      'Que el riff sea rítmico: acentos en los contratiempos contra el redoblante. Después guardalo como idea (riff) con una grabación.',
     ],
   },
   {
     id: 'bossa-colour',
-    title: 'Bossa nova: hear the 9ths and the secondary dominant',
+    title: 'Bossa nova: escuchar las 9ª y el dominante secundario',
     style: 'bossa',
     progression: (k) => defaultProgression('bossa', k),
     focus: 'lydian',
@@ -79,28 +79,28 @@ export const EXERCISES: Exercise[] = [
       const cs = uniqueChords(p);
       const sec = cs.find((c) => c.kind === '7' && !samePcName(c, p));
       return [
-        `Over the ${pcName(p.key.tonic)}maj7, play its 9th and ♯11 (${names(scaleNotes(p.key.tonic, 'lydian').filter((_, i) => i === 1 || i === 3))}) as long notes: the guitar voicing already has the 9th.`,
-        sec ? `${pcName(sec.root)}7 is the V of the V: its 3rd (${pcName(chordTones(sec)[1])}) is not in ${keyLabel(p.key)}. Hit that note when the chord arrives.` : 'Find the chord outside the key and hit its 3rd.',
-        'Play softly and behind the beat. Bossa is about restraint.',
+        `Sobre el ${pcName(p.key.tonic)}maj7, tocá su 9ª y su ♯11 (${names(scaleNotes(p.key.tonic, 'lydian').filter((_, i) => i === 1 || i === 3))}) en notas largas: el voicing de la guitarra ya tiene la 9ª.`,
+        sec ? `${pcName(sec.root)}7 es el V del V: su 3ª (${nota(chordTones(sec)[1])}) no está en ${keyLabel(p.key)}. Marcá esa nota cuando llega el acorde.` : 'Encontrá el acorde que está fuera de la tonalidad y marcá su 3ª.',
+        'Tocá suave y un poco atrás del tiempo. La bossa es contención.',
       ];
     },
   },
   {
     id: 'son-clave',
-    title: 'Son: phrase with the clave',
+    title: 'Son: frasear con la clave',
     style: 'son',
     progression: (k) => defaultProgression('son', k),
     focus: 'major-pentatonic',
     concept: 'inst.violin',
     task: (p) => [
-      'Listen to two bars of clave (3–2). Clap it, then play a single note on exactly the clave strokes.',
-      `Now a melody from ${pcName(p.key.tonic)} major pentatonic, starting phrases on the "3" side of the clave and resting on the "2" side.`,
-      'Anticipate the chord changes like the bass does: play the new chord\'s root on beat 4 of the bar before.',
+      'Escuchá dos compases de clave (3–2). Aplaudila y después tocá una sola nota justo en los golpes de la clave.',
+      `Ahora una melodía con la pentatónica mayor de ${nota(p.key.tonic)}: empezá las frases del lado "3" de la clave y descansá del lado "2".`,
+      'Anticipá los cambios de acorde como hace el bajo: tocá la fundamental del acorde nuevo en el 4 del compás anterior.',
     ],
   },
   {
     id: 'cumbia-harmonic-minor',
-    title: 'Cumbia: the leading tone over V7',
+    title: 'Cumbia: la sensible sobre el V7',
     style: 'cumbia',
     progression: (k) => defaultProgression('cumbia', k),
     focus: 'harmonic-minor',
@@ -108,9 +108,9 @@ export const EXERCISES: Exercise[] = [
     task: (p) => {
       const lt = scaleNotes(p.key.tonic, 'harmonic-minor')[6];
       return [
-        `Use ${pcName(p.key.tonic)} natural minor over the first three chords.`,
-        `When the V7 arrives, raise the 7th: ${pcName(lt)} instead of ${pcName(scaleNotes(p.key.tonic, 'aeolian')[6])}. It's the 3rd of the V7 and pulls up to ${pcName(p.key.tonic)}.`,
-        'Repeat a short motif and change only that one note when the harmony changes.',
+        `Usá ${nota(p.key.tonic)} menor natural sobre los tres primeros acordes.`,
+        `Cuando llega el V7, subí la 7ª: ${nota(lt)} en vez de ${nota(scaleNotes(p.key.tonic, 'aeolian')[6])}. Es la 3ª del V7 y tira hacia arriba, a ${nota(p.key.tonic)}.`,
+        'Repetí un motivo corto y cambiá solo esa nota cuando cambia la armonía.',
       ];
     },
   },

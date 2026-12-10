@@ -1,11 +1,13 @@
 # Project Status
 
-_Last updated: 2026-12-08_
+_Last updated: 2026-12-10_
 
 ## Current phase
 **Phase 5: improvisation and composition. Complete.** Not included, by decision (see ROADMAP): turning a recording into notation, latency compensation for takes, and the music21 service (Roman-numeral analysis of chord symbols is done in TypeScript; analysing melodies still needs it).
 
 Phases 3 and 4 are complete (Phase 4 with dictation answered on an on-screen keyboard rather than in the score editor).
+
+**UI language:** the whole interface is in Rioplatense Spanish (TD-023). Unit and e2e tests assert the Spanish texts.
 
 ## Completed (behaviour implemented and covered by tests, and/or checked in the browser)
 | Feature | How it was verified |
@@ -93,9 +95,10 @@ Found and fixed in Phase 3:
 - E2E covers the main workflows only; playback audio isn't asserted (no audio output in headless runs).
 - The e2e server shares Vite's dependency cache with a running dev server. Harmless, but the first page load after an e2e run can be slower.
 - Rest filling in compound meters is correct but not always idiomatic.
+- Data saved before the Spanish UI (seeded self-assessment notes, part names such as "Bass – root – fifth" in existing projects) keeps its English text; only new data is written in Spanish.
 
 ## Architectural decisions
-See `TECHNICAL_DECISIONS.md` (TD-001 … TD-022).
+See `TECHNICAL_DECISIONS.md` (TD-001 … TD-023).
 
 ## Next recommended tasks
 1. Try the backing tracks and a take with your own instrument and headphones; adjust style patterns and volumes by ear.

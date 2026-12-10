@@ -6,7 +6,8 @@ import { TimedPitches, measuresFromTimed } from './build';
 import { ChordSymbol, PitchClass, chordName, chordTones, pcName, pcSemitone } from './chords';
 import { beatGroupTicks, isCompound, measureTicks } from './duration';
 import { getInstrument, inRange } from './instruments';
-import { Pitch, fromMidi, pitchName, toMidi } from './pitch';
+import { Pitch, fromMidi, toMidi } from './pitch';
+import { notaOct } from './chords';
 import { EditError, addPart } from './operations';
 import { FretPosition, NoteEvent, Score, newId } from './score';
 import { MAX_SPAN } from './tab';
@@ -27,7 +28,7 @@ export function chordSpans(s: Score): Span[] {
   const mt = measureTicks(s.timeSig);
   const total = (s.parts[0]?.measures.length ?? 0) * mt;
   const cs = [...(s.chords ?? [])].sort((a, b) => a.measureIndex - b.measureIndex || a.offset - b.offset);
-  if (!cs.length) throw new EditError('Add chord symbols first (Ctrl+K at the cursor): the arranger works from the harmony.');
+  if (!cs.length) throw new EditError('Primero agregá cifrado (Ctrl+K en el cursor): el arreglador trabaja a partir de la armonía.');
   return cs.map((c, i) => ({
     chord: c,
     start: c.measureIndex * mt + c.offset,
@@ -60,7 +61,7 @@ function placeNear(pc: PitchClass, near: number, lo: number, hi: number): Pitch 
       best = p;
     }
   }
-  if (!best) throw new Error(`No ${pcName(pc)} between ${lo} and ${hi}`);
+  if (!best) throw new Error(`No hay ${pcName(pc)} entre ${lo} y ${hi}`);
   return best;
 }
 
@@ -76,10 +77,10 @@ function withPart(s: Score, instrumentId: string, name: string, notes: TimedPitc
 
 export type BassStyle = 'roots' | 'root-fifth' | 'eighths' | 'walking';
 export const BASS_STYLES: Record<BassStyle, string> = {
-  roots: 'Roots, one per measure',
-  'root-fifth': 'Root – fifth',
-  eighths: 'Driving eighth-note roots',
-  walking: 'Walking quarters',
+  roots: 'Fundamentales, una por compás',
+  'root-fifth': 'Fundamental – quinta',
+  eighths: 'Fundamentales en corcheas, empujando',
+  walking: 'Walking en negras',
 };
 
 const BASS_LO = 28; // E1
@@ -140,18 +141,18 @@ export function arrangeBass(s: Score, style: BassStyle): ArrangeResult {
     }
   });
 
-  const name = `Bass – ${BASS_STYLES[style].toLowerCase()}`;
+  const name = `Bajo – ${BASS_STYLES[style].toLowerCase()}`;
   const r = withPart(s, 'bass', name, notes);
-  explanation.push(`${BASS_STYLES[style]}: ${notes.length} notes over ${spans.length} chord(s).`);
-  if (style === 'roots') explanation.push('The root on each downbeat states the harmony plainly. A solid base for learning a progression or for slow ballads.');
-  if (style === 'root-fifth') explanation.push('Root on the strong beat, fifth halfway through the bar: the classic two-feel of folk, country, tango and early rock. The fifth is the most stable chord tone after the root, so it adds motion without blurring the harmony.');
-  if (style === 'eighths') explanation.push('Repeated eighth-note roots: the engine of punk, grunge and hard rock. The energy comes from the rhythm, so the pitch stays on the root.');
+  explanation.push(`${BASS_STYLES[style]}: ${notes.length} notas sobre ${spans.length} acorde(s).`);
+  if (style === 'roots') explanation.push('La fundamental en cada tiempo fuerte dice la armonía sin vueltas. Una buena base para aprender una progresión o para baladas lentas.');
+  if (style === 'root-fifth') explanation.push('Fundamental en el tiempo fuerte y quinta a mitad de compás: el clásico "en dos" del folk, el country, el tango y el primer rock. La quinta es la nota más estable del acorde después de la fundamental, así que agrega movimiento sin ensuciar la armonía.');
+  if (style === 'eighths') explanation.push('Fundamentales repetidas en corcheas: el motor del punk, el grunge y el hard rock. La energía la pone el ritmo, así que la altura se queda en la fundamental.');
   if (style === 'walking') {
-    if (!walkable) explanation.push('Walking lines need quarter-note beats; this meter fell back to root–fifth.');
-    else explanation.push('Walking: root on beat 1, then chord tones (3rd, 5th, 7th), and the last beat before each chord change is a chromatic approach to the next root. That half-step pull is what makes jazz and swing lines sound like they are always going somewhere.');
+    if (!walkable) explanation.push('El walking necesita pulso de negra; en este compás se usó fundamental–quinta.');
+    else explanation.push('Walking: fundamental en el 1, después notas del acorde (3ª, 5ª, 7ª), y el último tiempo antes de cada cambio es una aproximación cromática a la fundamental siguiente. Ese tirón de semitono es lo que hace que las líneas de jazz y swing siempre suenen yendo a algún lado.');
   }
-  if (spans.some((x) => x.chord.bass)) explanation.push('Slash chords (e.g. C/E) use the written bass note instead of the root.');
-  explanation.push(`Register kept between E1 and D3, moving to the nearest octave so the line stays smooth. It follows the chord symbols only; it does not look at the melody, so check for clashes.`);
+  if (spans.some((x) => x.chord.bass)) explanation.push('Los acordes con bajo (por ejemplo C/E) usan la nota de bajo escrita en vez de la fundamental.');
+  explanation.push(`Registro entre Mi1 y Re3, yendo a la octava más cercana para que la línea quede fluida. Solo sigue el cifrado; no mira la melodía, así que chequeá que no choque.`);
   return { ...r, explanation };
 }
 
@@ -161,9 +162,9 @@ const PPQ_HALF = 480;
 
 export type CompStyle = 'sustained' | 'quarters' | 'offbeats';
 export const COMP_STYLES: Record<CompStyle, string> = {
-  sustained: 'Sustained chords',
-  quarters: 'Strummed on every beat',
-  offbeats: 'Off-beat chops (reggae / ska / cumbia feel)',
+  sustained: 'Acordes sostenidos',
+  quarters: 'Rasgueo en cada tiempo',
+  offbeats: 'Golpes a contratiempo (reggae / ska / cumbia)',
 };
 
 interface Voicing {
@@ -236,7 +237,7 @@ export function arrangeComping(s: Score, style: CompStyle): ArrangeResult {
     }
     const v: Voicing = options.reduce((best, o) => (voiceLeadingCost(o, prev) < voiceLeadingCost(best, prev) ? o : best));
     prev = v;
-    if (used.length < 6) used.push(`${chordName(sp.chord)}: ${v.pitches.map(pitchName).join(' ')} (frets ${[...v.frets].sort((a, b) => b.string - a.string).map((f) => f.fret).join('-')})`);
+    if (used.length < 6) used.push(`${chordName(sp.chord)}: ${v.pitches.map(notaOct).join(' ')} (trastes ${[...v.frets].sort((a, b) => b.string - a.string).map((f) => f.fret).join('-')})`);
     const hit = (start: number, length: number) => notes.push({ start, length, pitches: v.pitches, frets: v.frets });
     for (const [a, b] of byMeasure(sp.start, sp.end, mt)) {
       if (style === 'sustained') {
@@ -252,14 +253,14 @@ export function arrangeComping(s: Score, style: CompStyle): ArrangeResult {
       }
     }
   }
-  const r = withPart(s, 'guitar', `Guitar – ${COMP_STYLES[style].toLowerCase()}`, notes, true);
+  const r = withPart(s, 'guitar', `Guitarra – ${COMP_STYLES[style].toLowerCase()}`, notes, true);
   const explanation = [
-    `${COMP_STYLES[style]} over ${spans.length} chord(s), voiced on the top four strings (D-G-B-E), with TAB.`,
-    'Each voicing is chosen to move as little as possible from the previous one (voice leading), so the chords connect smoothly instead of jumping around the neck. Fifths may be omitted; root, 3rd (or sus note) and 7th/6th are always kept because they define the chord quality.',
+    `${COMP_STYLES[style]} sobre ${spans.length} acorde(s), en las cuatro primeras cuerdas (Re-Sol-Si-Mi), con tablatura.`,
+    'Cada voicing se elige para moverse lo menos posible desde el anterior (conducción de voces), así los acordes se enlazan suave en vez de saltar por el mástil. La quinta se puede omitir; la fundamental, la 3ª (o la nota sus) y la 7ª/6ª se mantienen siempre porque definen el tipo de acorde.',
     `Voicings: ${used.join(' · ')}${spans.length > used.length ? ' …' : ''}`,
   ];
-  if (style === 'offbeats') explanation.push('Off-beat chops: silence on the beat, a short chord on the "and". That displacement is the core of reggae, ska and cumbia guitar; play them short (palm or left-hand mute).');
-  if (missing.length) explanation.push(`No 4-fret voicing found for: ${missing.join(', ')}. Those spans were left empty.`);
+  if (style === 'offbeats') explanation.push('Golpes a contratiempo: silencio en el tiempo y un acorde corto en el "y". Ese desplazamiento es el corazón de la guitarra de reggae, ska y cumbia; tocalos cortos (apagando con la palma o con la mano izquierda).');
+  if (missing.length) explanation.push(`No se encontró un voicing de 4 trastes para: ${missing.join(', ')}. Esos tramos quedaron vacíos.`);
   return { ...r, explanation };
 }
 
@@ -267,10 +268,10 @@ export function arrangeComping(s: Score, style: CompStyle): ArrangeResult {
 
 export function adaptPart(s: Score, sourcePartId: string, instrumentId: string): ArrangeResult {
   const src = s.parts.find((p) => p.id === sourcePartId);
-  if (!src) throw new EditError('Choose a part to adapt');
+  if (!src) throw new EditError('Elegí una parte para adaptar');
   const inst = getInstrument(instrumentId);
   const notes = src.measures.flatMap((m) => m.events).filter((e): e is NoteEvent => e.kind === 'note');
-  if (!notes.length) throw new EditError(`${src.name} has no notes to adapt`);
+  if (!notes.length) throw new EditError(`${src.name} no tiene notas para adaptar`);
   const count = (k: number) => notes.reduce((a, n) => a + n.pitches.filter((p) => inRange(instrumentId, { ...p, octave: p.octave + k })).length, 0);
   const total = notes.reduce((a, n) => a + n.pitches.length, 0);
   let best = 0;
@@ -285,13 +286,13 @@ export function adaptPart(s: Score, sourcePartId: string, instrumentId: string):
       return { ...n, id: newId('n'), pitches: e.pitches.map((p) => ({ ...p, octave: p.octave + best })) };
     }),
   }));
-  score = { ...score, parts: score.parts.map((p) => (p.id === part.id ? { ...p, name: `${inst.name} (from ${src.name})`, measures } : p)) };
+  score = { ...score, parts: score.parts.map((p) => (p.id === part.id ? { ...p, name: `${inst.name} (de ${src.name})`, measures } : p)) };
   const fit = count(best);
-  const shift = best === 0 ? 'kept at the same octave' : `shifted ${Math.abs(best)} octave${Math.abs(best) > 1 ? 's' : ''} ${best > 0 ? 'up' : 'down'}`;
+  const shift = best === 0 ? 'en la misma octava' : `movida ${Math.abs(best)} octava${Math.abs(best) > 1 ? 's' : ''} hacia ${best > 0 ? 'arriba' : 'abajo'}`;
   const explanation = [
-    `Copied ${src.name} to ${inst.name}, ${shift}: ${fit} of ${total} notes fit the ${inst.name.toLowerCase()} range (${pitchName(inst.range.low)}–${pitchName(inst.range.high)}).`,
-    'Octave transposition keeps the melody intact; the octave with the most notes in range wins, and the smallest shift breaks ties.',
+    `${src.name} copiada a ${inst.name}, ${shift}: ${fit} de ${total} notas entran en el registro de ${inst.name.toLowerCase()} (${notaOct(inst.range.low)}–${notaOct(inst.range.high)}).`,
+    'Transportar por octavas deja la melodía intacta; gana la octava con más notas dentro del registro y, si empatan, el desplazamiento más chico.',
   ];
-  if (fit < total) explanation.push(`${total - fit} note(s) remain out of range (shown in red). Options: move just that phrase by an octave, or rewrite the passage. The Check panel lists them.`);
+  if (fit < total) explanation.push(`${total - fit} nota(s) quedan fuera de registro (en rojo). Opciones: mover solo esa frase una octava o reescribir el pasaje. El panel Revisión las lista.`);
   return { score, partId: part.id, explanation };
 }

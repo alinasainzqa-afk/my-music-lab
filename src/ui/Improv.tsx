@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { now as toneNow } from 'tone';
-import { chordName, parseChord, pcName } from '../domain/chords';
+import { chordName, nota, parseChord, pcName } from '../domain/chords';
 import { Key, KeyMode, Progression, SCALES, analyzeChord, keyLabel, resolveChordInput, scalesForChord, suggestNext, transposeProgression } from '../domain/harmony';
 import { newId } from '../domain/score';
 import { BackingPlayer, Mix, Position, TakeRecorder, backingPlayer } from '../engine/backing';
@@ -106,13 +106,13 @@ export function Improv({ creative, learning, onIdeasChanged }: { creative: Creat
       stop();
       setRecording(false);
       const t = await creative.saveTake({
-        title: `${style.name} in ${keyLabel(key)} · ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`,
+        title: `${style.name} en ${keyLabel(key)} · ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`,
         blob, mime: blob.type, durationSec: Math.round(dur * 10) / 10, source: 'recorded',
         backing: { style: jam!.style, bpm: jam!.bpm, progression: jam!.progression, countIn: true },
         offsetSec: recOffset.current,
       });
       setTakes([t, ...takes]);
-      setNotice('Take saved in this browser. Nothing was uploaded.');
+      setNotice('Toma guardada en este navegador. No se subió nada.');
       return;
     }
     try {
@@ -125,7 +125,7 @@ export function Improv({ creative, learning, onIdeasChanged }: { creative: Creat
       setRecording(true);
       setNotice(null);
     } catch (e) {
-      setNotice((e as Error).name === 'NotAllowedError' ? 'Microphone permission was denied. You can allow it in the browser’s site settings.' : `Could not record: ${(e as Error).message}`);
+      setNotice((e as Error).name === 'NotAllowedError' ? 'Se negó el permiso del micrófono. Lo podés habilitar en la configuración del sitio del navegador.' : `No se pudo grabar: ${(e as Error).message}`);
     }
   }
 
@@ -143,7 +143,7 @@ export function Improv({ creative, learning, onIdeasChanged }: { creative: Creat
   const addChord = (text: string, at = jam.progression.chords.length) => {
     const sym = resolveChordInput(key, text);
     if (!sym) {
-      setInputError(`"${text}" is not a chord symbol (Dm7, B♭maj7, F♯ø7) or a numeral in ${keyLabel(key)} (ii7, V7/V, ♭VII).`);
+      setInputError(`"${text}" no es un cifrado (Dm7, B♭maj7, F♯ø7) ni un grado en ${keyLabel(key)} (ii7, V7/V, ♭VII).`);
       return false;
     }
     const cs = [...jam.progression.chords];
@@ -175,37 +175,37 @@ export function Improv({ creative, learning, onIdeasChanged }: { creative: Creat
   return (
     <ImprovKeys onSpace={() => (playing ? stop() : start())} onRecord={record}>
       <div className="toolbar">
-        <span className="title">Improvisation</span>
-        <select className="input" aria-label="Style" value={jam.style} onChange={(e) => changeStyle(e.target.value as StyleId)} style={{ width: 140 }}>
+        <span className="title">Improvisación</span>
+        <select className="input" aria-label="Estilo" value={jam.style} onChange={(e) => changeStyle(e.target.value as StyleId)} style={{ width: 140 }}>
           {STYLE_IDS.map((s) => <option key={s} value={s}>{STYLES[s].name}</option>)}
         </select>
-        <select className="input" aria-label="Key" value={`${pcName(key.tonic)}|${key.mode}`} onChange={(e) => { const [t, m] = e.target.value.split('|'); changeKey(t.replace('♯', '#').replace('♭', 'b'), m as KeyMode); }} style={{ width: 120 }}>
-          {(['major', 'minor'] as KeyMode[]).flatMap((m) => TONICS[m].map((t) => <option key={t + m} value={`${pcLabel(t)}|${m}`}>{pcLabel(t)} {m}</option>))}
+        <select className="input" aria-label="Tonalidad" value={`${pcName(key.tonic)}|${key.mode}`} onChange={(e) => { const [t, m] = e.target.value.split('|'); changeKey(t.replace('♯', '#').replace('♭', 'b'), m as KeyMode); }} style={{ width: 120 }}>
+          {(['major', 'minor'] as KeyMode[]).flatMap((m) => TONICS[m].map((t) => <option key={t + m} value={`${pcLabel(t)}|${m}`}>{nota(pcOf(t))} {m === 'major' ? 'mayor' : 'menor'}</option>))}
         </select>
-        <label className="row muted" title="Tempo (changes live)">♩=
+        <label className="row muted" title="Tempo (cambia en vivo)">♩=
           <input className="input" type="number" aria-label="Tempo" min={style.tempo.min} max={style.tempo.max} value={jam.bpm} onChange={(e) => set({ bpm: Math.max(30, Math.min(300, Number(e.target.value) || style.tempo.default)) })} style={{ width: 58 }} />
           <input type="range" min={style.tempo.min} max={style.tempo.max} value={jam.bpm} onChange={(e) => set({ bpm: Number(e.target.value) })} style={{ width: 90 }} />
         </label>
-        <button className={`btn sm ${countIn ? 'on' : ''}`} onClick={() => setCountIn(!countIn)} title="One bar of clicks before the band starts">Count-in</button>
+        <button className={`btn sm ${countIn ? 'on' : ''}`} onClick={() => setCountIn(!countIn)} title="Un compás de clics antes de que entre la banda">Cuenta previa</button>
         <div className="grow" />
-        <button className={`btn ${playing ? 'on' : 'primary'}`} onClick={() => (playing ? stop() : start())} disabled={!track || recording} aria-label={playing ? 'Stop' : 'Play'}>
-          {playing ? <Icon.stop /> : <Icon.play />} {playing ? 'Stop' : 'Play'} <span className="kbd">Space</span>
+        <button className={`btn ${playing ? 'on' : 'primary'}`} onClick={() => (playing ? stop() : start())} disabled={!track || recording} aria-label={playing ? 'Detener' : 'Tocar'}>
+          {playing ? <Icon.stop /> : <Icon.play />} {playing ? 'Detener' : 'Tocar'} <span className="kbd">Espacio</span>
         </button>
-        <button className={`btn rec ${recording ? 'recording' : ''}`} onClick={record} disabled={!track} title="Record yourself over the band (microphone, stays in this browser)">
-          ● {recording ? 'Stop recording' : 'Record'} <span className="kbd">R</span>
+        <button className={`btn rec ${recording ? 'recording' : ''}`} onClick={record} disabled={!track} title="Grabarte sobre la banda (micrófono; queda en este navegador)">
+          ● {recording ? 'Detener grabación' : 'Grabar'} <span className="kbd">R</span>
         </button>
       </div>
       {notice && <div className="notice" style={{ margin: '8px 16px 0' }}>{notice}</div>}
       <div className="improv">
         <aside className="improv-side">
           <section>
-            <div className="explain-title">Progression · {keyLabel(key)} · {totalBeats / 4} bars</div>
+            <div className="explain-title">Progresión · {keyLabel(key)} · {totalBeats / 4} compases</div>
             <form className="row" onSubmit={(e) => { e.preventDefault(); if (input.trim() && addChord(input)) setInput(''); }}>
-              <input className="input" aria-label="Add chord" placeholder="Add: Dm7, B♭, ii7, V7/V…" value={input} onChange={(e) => setInput(e.target.value)} />
-              <button className="btn sm" type="submit">Add</button>
+              <input className="input" aria-label="Agregar acorde" placeholder="Agregar: Dm7, B♭, ii7, V7/V…" value={input} onChange={(e) => setInput(e.target.value)} />
+              <button className="btn sm" type="submit">Agregar</button>
             </form>
             {inputError && <div className="muted error-text">{inputError}</div>}
-            <div className="explain-title" style={{ marginTop: 10 }}>Next chord</div>
+            <div className="explain-title" style={{ marginTop: 10 }}>Próximo acorde</div>
             <div className="suggestions">
               {suggestions.map((s) => (
                 <button key={s.symbol} className="suggestion" onClick={() => addChord(s.symbol)} title={s.reason}>
@@ -215,12 +215,12 @@ export function Improv({ creative, learning, onIdeasChanged }: { creative: Creat
               ))}
             </div>
             <div className="row" style={{ marginTop: 8, flexWrap: 'wrap' }}>
-              <button className="btn sm" onClick={loadStyleProgression}>Load the {style.name.toLowerCase()} progression</button>
-              <button className="btn sm danger" onClick={() => { setProg([]); stop(); }} disabled={!jam.progression.chords.length}>Clear</button>
+              <button className="btn sm" onClick={loadStyleProgression}>Cargar la progresión de {style.name.toLowerCase()}</button>
+              <button className="btn sm danger" onClick={() => { setProg([]); stop(); }} disabled={!jam.progression.chords.length}>Vaciar</button>
             </div>
           </section>
           <section>
-            <div className="explain-title">Exercises</div>
+            <div className="explain-title">Ejercicios</div>
             {EXERCISES.map((ex) => (
               <button key={ex.id} className={`exercise ${exercise?.id === ex.id ? 'active' : ''}`} onClick={() => startExercise(ex)}>
                 <b>{ex.title}</b>
@@ -232,20 +232,20 @@ export function Improv({ creative, learning, onIdeasChanged }: { creative: Creat
 
         <main className="improv-main">
           {exercise && (
-            <section className="exercise-task" aria-label="Exercise">
-              <div className="row"><div className="explain-title">Exercise · {exercise.title}</div><div className="grow" /><button className="btn ghost sm" onClick={() => setExercise(null)} aria-label="Close exercise">×</button></div>
+            <section className="exercise-task" aria-label="Ejercicio">
+              <div className="row"><div className="explain-title">Ejercicio · {exercise.title}</div><div className="grow" /><button className="btn ghost sm" onClick={() => setExercise(null)} aria-label="Cerrar ejercicio">×</button></div>
               <ol>{exercise.task(jam.progression).map((t, i) => <li key={i}>{t}</li>)}</ol>
               <div className="row">
-                <span className="muted">How did it go?</span>
-                {([['Went well', 0.9], ['OK', 0.65], ['Struggled', 0.35]] as const).map(([l, score]) => (
-                  <button key={l} className="btn sm" onClick={async () => { await learning.addEvidence({ conceptId: exercise.concept, dimension: 'application', score, weight: WEIGHT['practice-log'], at: Date.now(), source: 'practice-log', note: exercise.title }); setNotice(`Logged in the Academy as self-reported practice (${l.toLowerCase()}).`); }}>{l}</button>
+                <span className="muted">¿Cómo salió?</span>
+                {([['Salió bien', 0.9], ['Más o menos', 0.65], ['Me costó', 0.35]] as const).map(([l, score]) => (
+                  <button key={l} className="btn sm" onClick={async () => { await learning.addEvidence({ conceptId: exercise.concept, dimension: 'application', score, weight: WEIGHT['practice-log'], at: Date.now(), source: 'practice-log', note: exercise.title }); setNotice(`Registrado en la Academia como práctica autoinformada (${l.toLowerCase()}).`); }}>{l}</button>
                 ))}
               </div>
             </section>
           )}
 
-          <section className="timeline" aria-label="Chord timeline">
-            {jam.progression.chords.length === 0 && <p className="muted">Add chords on the left, load a style's progression or pick an exercise.</p>}
+          <section className="timeline" aria-label="Línea de acordes">
+            {jam.progression.chords.length === 0 && <p className="muted">Agregá acordes a la izquierda, cargá la progresión de un estilo o elegí un ejercicio.</p>}
             {jam.progression.chords.map((c, i) => {
               const parsed = parseChord(c.symbol)!;
               const a = analyzeChord(key, parsed);
@@ -255,76 +255,76 @@ export function Improv({ creative, learning, onIdeasChanged }: { creative: Creat
                   <div className="tl-sym">{chordName(parsed)}</div>
                   <div className="tl-num" title={a.note}>{a.numeral}</div>
                   <div className="tl-tools" onClick={(e) => e.stopPropagation()}>
-                    <button className="btn ghost sm" aria-label={`Shorter ${c.symbol}`} disabled={c.beats <= 1} onClick={() => setProg(jam.progression.chords.map((x, j) => (j === i ? { ...x, beats: x.beats > 4 ? x.beats - 4 : x.beats - 1 } : x)))}>−</button>
-                    <span className="muted">{c.beats % 4 === 0 ? `${c.beats / 4} bar${c.beats > 4 ? 's' : ''}` : `${c.beats} beats`}</span>
-                    <button className="btn ghost sm" aria-label={`Longer ${c.symbol}`} onClick={() => setProg(jam.progression.chords.map((x, j) => (j === i ? { ...x, beats: x.beats >= 4 ? x.beats + 4 : x.beats + 1 } : x)))}>+</button>
-                    <button className="btn ghost sm" aria-label={`Move ${c.symbol} left`} disabled={i === 0} onClick={() => { const cs = [...jam.progression.chords]; [cs[i - 1], cs[i]] = [cs[i], cs[i - 1]]; setProg(cs); setSelected(i - 1); }}>‹</button>
-                    <button className="btn ghost sm" aria-label={`Move ${c.symbol} right`} disabled={i === jam.progression.chords.length - 1} onClick={() => { const cs = [...jam.progression.chords]; [cs[i + 1], cs[i]] = [cs[i], cs[i + 1]]; setProg(cs); setSelected(i + 1); }}>›</button>
-                    <button className="btn ghost sm danger" aria-label={`Remove ${c.symbol}`} onClick={() => { setProg(jam.progression.chords.filter((_, j) => j !== i)); setSelected(Math.max(0, i - 1)); }}>×</button>
+                    <button className="btn ghost sm" aria-label={`Acortar ${c.symbol}`} disabled={c.beats <= 1} onClick={() => setProg(jam.progression.chords.map((x, j) => (j === i ? { ...x, beats: x.beats > 4 ? x.beats - 4 : x.beats - 1 } : x)))}>−</button>
+                    <span className="muted">{c.beats % 4 === 0 ? `${c.beats / 4} ${c.beats > 4 ? 'compases' : 'compás'}` : `${c.beats} tiempos`}</span>
+                    <button className="btn ghost sm" aria-label={`Alargar ${c.symbol}`} onClick={() => setProg(jam.progression.chords.map((x, j) => (j === i ? { ...x, beats: x.beats >= 4 ? x.beats + 4 : x.beats + 1 } : x)))}>+</button>
+                    <button className="btn ghost sm" aria-label={`Mover ${c.symbol} a la izquierda`} disabled={i === 0} onClick={() => { const cs = [...jam.progression.chords]; [cs[i - 1], cs[i]] = [cs[i], cs[i - 1]]; setProg(cs); setSelected(i - 1); }}>‹</button>
+                    <button className="btn ghost sm" aria-label={`Mover ${c.symbol} a la derecha`} disabled={i === jam.progression.chords.length - 1} onClick={() => { const cs = [...jam.progression.chords]; [cs[i + 1], cs[i]] = [cs[i], cs[i + 1]]; setProg(cs); setSelected(i + 1); }}>›</button>
+                    <button className="btn ghost sm danger" aria-label={`Quitar ${c.symbol}`} onClick={() => { setProg(jam.progression.chords.filter((_, j) => j !== i)); setSelected(Math.max(0, i - 1)); }}>×</button>
                   </div>
                 </div>
               );
             })}
           </section>
           {playing && pos && (
-            <div className="beat-row" aria-label="Beat">
-              {pos.bar < 0 ? <span className="muted">Count-in: {pos.beat + 1}</span> : <span className="muted">Bar {pos.bar + 1} of {track!.totalTicks / TICKS_PER_BAR} · beat {pos.beat + 1}</span>}
+            <div className="beat-row" aria-label="Pulso">
+              {pos.bar < 0 ? <span className="muted">Cuenta: {pos.beat + 1}</span> : <span className="muted">Compás {pos.bar + 1} de {track!.totalTicks / TICKS_PER_BAR} · tiempo {pos.beat + 1}</span>}
               {[0, 1, 2, 3].map((b) => <i key={b} className={pos.beat === b ? 'on' : ''} />)}
             </div>
           )}
 
           {selChord && choice && (
-            <section className="overlay" aria-label="Scale overlay">
+            <section className="overlay" aria-label="Escalas sobre el acorde">
               <div className="row" style={{ flexWrap: 'wrap' }}>
-                <div className="explain-title" style={{ margin: 0 }}>Over {chordName(selChord)} ({analyzeChord(key, selChord).numeral})</div>
+                <div className="explain-title" style={{ margin: 0 }}>Sobre {chordName(selChord)} ({analyzeChord(key, selChord).numeral})</div>
                 <div className="grow" />
-                <button className={`btn sm ${follow ? 'on' : ''}`} onClick={() => setFollow(!follow)} title="Show the chord that is playing">Follow playback</button>
+                <button className={`btn sm ${follow ? 'on' : ''}`} onClick={() => setFollow(!follow)} title="Mostrar el acorde que está sonando">Seguir la reproducción</button>
                 <div className="seg">{BOARDS.map((b) => <button key={b.id} className={`btn sm ${board === b.id ? 'on' : ''}`} onClick={() => setBoard(b.id)}>{b.label}</button>)}</div>
                 <div className="seg">
-                  <button className={`btn sm ${labels === 'degrees' ? 'on' : ''}`} onClick={() => setLabels('degrees')}>Degrees</button>
-                  <button className={`btn sm ${labels === 'names' ? 'on' : ''}`} onClick={() => setLabels('names')}>Names</button>
+                  <button className={`btn sm ${labels === 'degrees' ? 'on' : ''}`} onClick={() => setLabels('degrees')}>Grados</button>
+                  <button className={`btn sm ${labels === 'names' ? 'on' : ''}`} onClick={() => setLabels('names')}>Notas</button>
                 </div>
               </div>
               <div className="choices" role="tablist">
                 {choices.map((c, i) => (
                   <button key={c.scale + pcName(c.root)} role="tab" aria-selected={c === choice} className={`btn sm ${c === choice ? 'on' : ''}`} onClick={() => setChoiceIx(i)}>
-                    {pcName(c.root)} {SCALES[c.scale].name}
+                    {nota(c.root)} {SCALES[c.scale].name.toLowerCase()}
                   </button>
                 ))}
               </div>
               <p className="reason">{choice.reason}</p>
               <Fingerboard board={board} marks={markScale(choice, selChord.root)} labels={labels} />
               <div className="legend">
-                <span><i className="dot root" /> root</span>
-                <span><i className="dot chord" /> chord tones: {choice.chordTones.map(pcName).join(' ')}</span>
-                {choice.tensions.length > 0 && <span><i className="dot tension" /> colour: {choice.tensions.filter((t) => !choice.avoid.some((a) => a.pc === t.pc)).map((t) => `${pcName(t.pc)} (${t.label})`).join(', ') || '—'}</span>}
-                {choice.avoid.map((a) => <span key={pcName(a.pc)}><i className="dot avoid" /> {pcName(a.pc)}: {a.reason}</span>)}
+                <span><i className="dot root" /> fundamental</span>
+                <span><i className="dot chord" /> notas del acorde: {choice.chordTones.map(nota).join(' ')}</span>
+                {choice.tensions.length > 0 && <span><i className="dot tension" /> color: {choice.tensions.filter((t) => !choice.avoid.some((a) => a.pc === t.pc)).map((t) => `${nota(t.pc)} (${t.label})`).join(', ') || '—'}</span>}
+                {choice.avoid.map((a) => <span key={nota(a.pc)}><i className="dot avoid" /> {nota(a.pc)}: {a.reason}</span>)}
               </div>
-              <p className="muted">Scale: {choice.notes.map(pcName).join(' ')} · {SCALES[choice.scale].character}</p>
+              <p className="muted">Escala: {choice.notes.map(nota).join(' ')} · {SCALES[choice.scale].character}</p>
             </section>
           )}
         </main>
 
         <aside className="improv-right">
           <section>
-            <div className="explain-title">Band · {style.name}</div>
+            <div className="explain-title">Banda · {style.name}</div>
             {(['drums', 'bass', 'comp'] as const).map((p) => (
               <label key={p} className="mix-row">
-                <span>{p === 'comp' ? style.compName : p === 'drums' ? 'Drums' : 'Bass'}</span>
-                <input type="range" min={0} max={1} step={0.05} value={mix[p]} aria-label={`${p} volume`} onChange={(e) => setMix({ ...mix, [p]: Number(e.target.value) })} />
+                <span>{p === 'comp' ? style.compName : p === 'drums' ? 'Batería' : 'Bajo'}</span>
+                <input type="range" min={0} max={1} step={0.05} value={mix[p]} aria-label={`Volumen de ${p === 'comp' ? style.compName.toLowerCase() : p === 'drums' ? 'batería' : 'bajo'}`} onChange={(e) => setMix({ ...mix, [p]: Number(e.target.value) })} />
                 <button className={`btn sm ${mix[p] === 0 ? 'on' : ''}`} onClick={() => setMix({ ...mix, [p]: mix[p] === 0 ? 0.8 : 0 })}>M</button>
               </label>
             ))}
             <ul className="style-notes">{style.explanation.map((x, i) => <li key={i}>{x}</li>)}</ul>
-            <p className="muted">Synthesized band (no samples): good for practising, not for a final mix.</p>
+            <p className="muted">Banda sintetizada (sin samples): sirve para practicar, no para una mezcla final.</p>
           </section>
           <section>
-            <div className="explain-title">Save</div>
+            <div className="explain-title">Guardar</div>
             <button className="btn sm" disabled={!jam.progression.chords.length} onClick={async () => {
               await creative.saveIdea({ kind: 'progression', title: `${jam.progression.chords.map((c) => c.symbol).slice(0, 6).join(' ')}${jam.progression.chords.length > 6 ? '…' : ''}`, notes: '', tags: [style.name], progression: jam.progression, style: jam.style, bpm: jam.bpm });
               onIdeasChanged();
-              setNotice('Saved to Composition → Ideas.');
-            }}>Save progression as an idea</button>
+              setNotice('Guardado en Composición → Ideas.');
+            }}>Guardar la progresión como idea</button>
           </section>
           <TakeList takes={takes} setTakes={setTakes} creative={creative} onIdeasChanged={onIdeasChanged} onNotice={setNotice} player={player} stopBand={stop} />
         </aside>
@@ -388,26 +388,26 @@ function TakeList({ takes, setTakes, creative, onIdeasChanged, onNotice, player,
   };
   return (
     <section>
-      <div className="explain-title">Takes</div>
-      {takes.length === 0 && <p className="muted">Press Record (R): one bar of count-in, then the band plays and your microphone records. Use headphones so the band isn't recorded too.</p>}
+      <div className="explain-title">Tomas</div>
+      {takes.length === 0 && <p className="muted">Apretá Grabar (R): un compás de cuenta, después entra la banda y graba tu micrófono. Usá auriculares para que no se grabe también la banda.</p>}
       {takes.map((t) => (
         <div key={t.id} className="take">
           <div className="take-title">{t.title}</div>
-          <div className="muted">{t.durationSec.toFixed(1)} s{t.source === 'imported' ? ' · imported' : ''}</div>
+          <div className="muted">{t.durationSec.toFixed(1)} s{t.source === 'imported' ? ' · importado' : ''}</div>
           <div className="row" style={{ flexWrap: 'wrap' }}>
-            {playingId === t.id ? <button className="btn sm on" onClick={halt}>Stop</button> : (
+            {playingId === t.id ? <button className="btn sm on" onClick={halt}>Detener</button> : (
               <>
-                <button className="btn sm" onClick={() => play(t, false)}>▶ Take</button>
-                {t.backing && <button className="btn sm" onClick={() => play(t, true)}>▶ With band</button>}
+                <button className="btn sm" onClick={() => play(t, false)}>▶ Toma</button>
+                {t.backing && <button className="btn sm" onClick={() => play(t, true)}>▶ Con la banda</button>}
               </>
             )}
-            <button className="btn sm" onClick={async () => { await creative.saveIdea({ kind: 'improvisation', title: t.title, notes: '', tags: [], takeId: t.id, progression: t.backing?.progression, style: t.backing?.style, bpm: t.backing?.bpm }); onIdeasChanged(); onNotice('Saved to Composition → Ideas.'); }}>Save as idea</button>
-            <button className="btn sm" onClick={() => download(t)}>Download</button>
-            <button className="btn sm danger" aria-label="Delete take" onClick={async () => { if (!confirm(`Delete "${t.title}"? The recording is removed from this browser.`)) return; await creative.deleteTake(t.id); setTakes(takes.filter((x) => x.id !== t.id)); onIdeasChanged(); }}>Delete</button>
+            <button className="btn sm" onClick={async () => { await creative.saveIdea({ kind: 'improvisation', title: t.title, notes: '', tags: [], takeId: t.id, progression: t.backing?.progression, style: t.backing?.style, bpm: t.backing?.bpm }); onIdeasChanged(); onNotice('Guardado en Composición → Ideas.'); }}>Guardar como idea</button>
+            <button className="btn sm" onClick={() => download(t)}>Descargar</button>
+            <button className="btn sm danger" aria-label="Borrar toma" onClick={async () => { if (!confirm(`¿Borrar "${t.title}"? La grabación se elimina de este navegador.`)) return; await creative.deleteTake(t.id); setTakes(takes.filter((x) => x.id !== t.id)); onIdeasChanged(); }}>Borrar</button>
           </div>
         </div>
       ))}
-      <p className="muted">Recordings stay in this browser (IndexedDB) and in your backups. Latency is not compensated yet, so takes can sit a few milliseconds late against the band.</p>
+      <p className="muted">Las grabaciones quedan en este navegador (IndexedDB) y en tus backups. Todavía no se compensa la latencia, así que una toma puede quedar unos milisegundos atrasada respecto de la banda.</p>
     </section>
   );
 }

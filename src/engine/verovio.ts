@@ -39,7 +39,7 @@ export async function renderContinuous(musicxml: string, o: RenderOptions): Prom
     footer: 'none',
     svgViewBox: false,
   });
-  if (!tk.loadData(musicxml)) throw new Error('Verovio could not read the score');
+  if (!tk.loadData(musicxml)) throw new Error('Verovio no pudo leer la partitura');
   return tk.renderToSVG(1);
 }
 
@@ -60,7 +60,7 @@ export async function renderPages(musicxml: string): Promise<string[]> {
     pageMarginTop: 100,
     pageMarginBottom: 100,
   });
-  if (!tk.loadData(musicxml)) throw new Error('Verovio could not read the score');
+  if (!tk.loadData(musicxml)) throw new Error('Verovio no pudo leer la partitura');
   const pages: string[] = [];
   for (let p = 1; p <= tk.getPageCount(); p++) pages.push(tk.renderToSVG(p));
   return pages;
@@ -70,7 +70,7 @@ export async function renderPages(musicxml: string): Promise<string[]> {
 export async function renderSingleSvg(musicxml: string): Promise<string> {
   const tk = await getToolkit();
   tk.setOptions({ pageWidth: 2100, pageHeight: 60000, adjustPageHeight: true, breaks: 'auto', scale: 40, svgViewBox: true, footer: 'none', header: 'auto' });
-  if (!tk.loadData(musicxml)) throw new Error('Verovio could not read the score');
+  if (!tk.loadData(musicxml)) throw new Error('Verovio no pudo leer la partitura');
   return tk.renderToSVG(1);
 }
 
@@ -78,6 +78,6 @@ export async function renderSingleSvg(musicxml: string): Promise<string> {
 export async function renderSnippet(musicxml: string, scale = 60): Promise<string> {
   const tk = await getToolkit();
   tk.setOptions({ pageWidth: 600, pageHeight: 400, adjustPageHeight: true, adjustPageWidth: true, breaks: 'none', scale, svgViewBox: true, footer: 'none', header: 'none', pageMarginLeft: 20, pageMarginRight: 20, pageMarginTop: 20, pageMarginBottom: 20 });
-  if (!tk.loadData(musicxml)) throw new Error('Verovio could not read the snippet');
+  if (!tk.loadData(musicxml)) throw new Error('Verovio no pudo leer el fragmento');
   return tk.renderToSVG(1);
 }

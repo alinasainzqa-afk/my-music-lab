@@ -26,13 +26,13 @@ export function Library({ repo, onOpen }: { repo: ProjectRepository; onOpen: (id
       const { score, warnings } = fromMusicXML(await f.text());
       const p = await repo.create({
         score,
-        source: `Imported from ${f.name}`,
+        source: `Importado de ${f.name}`,
         // A MusicXML file is real notation; it only needs review if something was simplified.
         ...(warnings.length ? { provenance: { kind: 'musicxml-import' as const, file: f.name, draft: true, warnings, importedAt: Date.now() } } : {}),
       });
       onOpen(p.id);
     } catch (e) {
-      setNotice({ text: `Import failed: ${(e as Error).message}`, error: true });
+      setNotice({ text: `No se pudo importar: ${(e as Error).message}`, error: true });
     }
   };
 
@@ -43,12 +43,12 @@ export function Library({ repo, onOpen }: { repo: ProjectRepository; onOpen: (id
       const { score, warnings } = fromMidiFile(new Uint8Array(await f.arrayBuffer()), f.name.replace(/.midi?$/i, ''));
       const p = await repo.create({
         score,
-        source: `Imported from ${f.name}`,
+        source: `Importado de ${f.name}`,
         provenance: { kind: 'midi-import', file: f.name, draft: true, warnings, importedAt: Date.now() },
       });
       onOpen(p.id);
     } catch (e) {
-      setNotice({ text: `MIDI import failed: ${(e as Error).message}`, error: true });
+      setNotice({ text: `No se pudo importar el MIDI: ${(e as Error).message}`, error: true });
     }
   };
 
@@ -62,44 +62,44 @@ export function Library({ repo, onOpen }: { repo: ProjectRepository; onOpen: (id
     if (!f) return;
     try {
       const r = await repo.importBackup(JSON.parse(await f.text()));
-      setNotice({ text: `Restored ${r.projects} project(s) and ${r.versions} version(s).` });
+      setNotice({ text: `Se restauraron ${r.projects} proyecto(s) y ${r.versions} versión(es).` });
       refresh();
     } catch (e) {
-      setNotice({ text: `Restore failed: ${(e as Error).message}`, error: true });
+      setNotice({ text: `No se pudo restaurar: ${(e as Error).message}`, error: true });
     }
   };
 
   return (
     <>
       <div className="toolbar">
-        <span className="title">Library</span>
+        <span className="title">Biblioteca</span>
         <div className="grow" />
-        <button className="btn ghost" onClick={backup} title="Download every project and version as one JSON file"><Icon.download /> Backup</button>
-        <button className="btn ghost" onClick={restore} title="Merge a backup file into this library"><Icon.upload /> Restore</button>
-        <button className="btn" onClick={importXml}><Icon.upload /> Import MusicXML</button>
-        <button className="btn" onClick={importMidi} title="Imported as a draft: rhythm is quantized and spelling inferred"><Icon.upload /> Import MIDI</button>
-        <button className="btn primary" onClick={() => setCreating(true)}><Icon.plus /> New project</button>
+        <button className="btn ghost" onClick={backup} title="Descargar todos los proyectos y versiones en un archivo JSON"><Icon.download /> Backup</button>
+        <button className="btn ghost" onClick={restore} title="Sumar un archivo de backup a esta biblioteca"><Icon.upload /> Restaurar</button>
+        <button className="btn" onClick={importXml}><Icon.upload /> Importar MusicXML</button>
+        <button className="btn" onClick={importMidi} title="Se importa como borrador: el ritmo se cuantiza y la escritura de las notas se deduce"><Icon.upload /> Importar MIDI</button>
+        <button className="btn primary" onClick={() => setCreating(true)}><Icon.plus /> Proyecto nuevo</button>
       </div>
       <div className="library">
-        <h1>Projects</h1>
-        <div className="sub">Stored locally in this browser (IndexedDB). Use Backup to keep a copy on disk.</div>
+        <h1>Proyectos</h1>
+        <div className="sub">Guardados en este navegador (IndexedDB). Usá Backup para tener una copia en el disco.</div>
         {notice && <div className={`muted`} style={{ color: notice.error ? 'var(--danger)' : 'var(--text-2)', marginBottom: 12 }}>{notice.text}</div>}
         {projects && projects.length === 0 && (
           <div className="empty">
-            <strong>No projects yet</strong>
-            Create one, or import a MusicXML file exported from MuseScore, Dorico, Sibelius or Finale.
-            <div style={{ marginTop: 14 }}><button className="btn primary" onClick={() => setCreating(true)}><Icon.plus /> New project</button></div>
+            <strong>Todavía no hay proyectos</strong>
+            Creá uno, o importá un MusicXML exportado de MuseScore, Dorico, Sibelius o Finale.
+            <div style={{ marginTop: 14 }}><button className="btn primary" onClick={() => setCreating(true)}><Icon.plus /> Proyecto nuevo</button></div>
           </div>
         )}
         {projects && projects.length > 0 && (
           <table className="grid">
             <thead>
-              <tr><th>Title</th><th>Artist / composer</th><th>Genre</th><th>Key</th><th>Meter</th><th>Tempo</th><th>Instrumentation</th><th>Measures</th><th>Modified</th><th /></tr>
+              <tr><th>Título</th><th>Artista / compositor</th><th>Género</th><th>Tonalidad</th><th>Compás</th><th>Tempo</th><th>Instrumentación</th><th>Compases</th><th>Modificado</th><th /></tr>
             </thead>
             <tbody>
               {projects.map((p) => (
                 <tr key={p.id} onClick={() => onOpen(p.id)}>
-                  <td className="title">{p.title}{p.provenance?.draft && <span className="tag draft" style={{ marginLeft: 8 }}>Draft</span>}</td>
+                  <td className="title">{p.title}{p.provenance?.draft && <span className="tag draft" style={{ marginLeft: 8 }}>Borrador</span>}</td>
                   <td>{p.artist || p.score.composer || <span className="muted">–</span>}</td>
                   <td>{p.genre || <span className="muted">–</span>}</td>
                   <td>{keyName(p.score.keyFifths, p.score.mode)}</td>
@@ -111,10 +111,10 @@ export function Library({ repo, onOpen }: { repo: ProjectRepository; onOpen: (id
                   <td>
                     <button
                       className="btn ghost sm danger"
-                      title="Delete project"
+                      title="Borrar proyecto"
                       onClick={async (e) => {
                         e.stopPropagation();
-                        if (confirm(`Delete "${p.title}" and all its versions? This cannot be undone (unless you have a backup).`)) {
+                        if (confirm(`¿Borrar "${p.title}" y todas sus versiones? No se puede deshacer (salvo que tengas un backup).`)) {
                           await repo.remove(p.id);
                           refresh();
                         }
@@ -160,28 +160,28 @@ interface NewProjectOptions {
 
 function NewProjectDialog({ onCancel, onCreate }: { onCancel: () => void; onCreate: (o: NewProjectOptions) => void }) {
   const [o, setO] = useState<NewProjectOptions>({
-    title: 'Untitled', artist: '', genre: '', keyFifths: 0, mode: 'major', timeSig: { beats: 4, beatType: 4 }, tempo: 96, measures: 8, instruments: ['violin'],
+    title: 'Sin título', artist: '', genre: '', keyFifths: 0, mode: 'major', timeSig: { beats: 4, beatType: 4 }, tempo: 96, measures: 8, instruments: ['violin'],
   });
   const set = (p: Partial<NewProjectOptions>) => setO({ ...o, ...p });
   return (
     <div className="backdrop" onMouseDown={onCancel}>
       <form className="dialog" onMouseDown={(e) => e.stopPropagation()} onSubmit={(e) => { e.preventDefault(); if (o.instruments.length) onCreate(o); }}>
-        <header>New project</header>
+        <header>Proyecto nuevo</header>
         <div className="body">
-          <label className="field"><span>Title</span><input autoFocus className="input" value={o.title} onChange={(e) => set({ title: e.target.value })} /></label>
-          <label className="field"><span>Artist / composer</span><input className="input" value={o.artist} onChange={(e) => set({ artist: e.target.value })} /></label>
-          <label className="field"><span>Genre</span><input className="input" value={o.genre} placeholder="e.g. Grunge, Choro, Tango" onChange={(e) => set({ genre: e.target.value })} /></label>
-          <div className="field"><span>Key</span>
+          <label className="field"><span>Título</span><input autoFocus className="input" value={o.title} onChange={(e) => set({ title: e.target.value })} /></label>
+          <label className="field"><span>Artista / compositor</span><input className="input" value={o.artist} onChange={(e) => set({ artist: e.target.value })} /></label>
+          <label className="field"><span>Género</span><input className="input" value={o.genre} placeholder="por ej. Grunge, Choro, Tango" onChange={(e) => set({ genre: e.target.value })} /></label>
+          <div className="field"><span>Tonalidad</span>
             <div className="row">
               <select className="input" value={o.keyFifths} onChange={(e) => set({ keyFifths: Number(e.target.value) })}>
                 {Array.from({ length: 15 }, (_, i) => i - 7).map((f) => <option key={f} value={f}>{keyName(f, o.mode)}</option>)}
               </select>
               <select className="input" value={o.mode} onChange={(e) => set({ mode: e.target.value as Mode })} style={{ width: 100 }}>
-                <option value="major">major</option><option value="minor">minor</option>
+                <option value="major">mayor</option><option value="minor">menor</option>
               </select>
             </div>
           </div>
-          <div className="field"><span>Meter / tempo</span>
+          <div className="field"><span>Compás / tempo</span>
             <div className="row">
               <select className="input" value={`${o.timeSig.beats}/${o.timeSig.beatType}`} onChange={(e) => { const [b, t] = e.target.value.split('/').map(Number); set({ timeSig: { beats: b, beatType: t } }); }}>
                 {TIME_SIGS.map((t) => <option key={t}>{t}</option>)}
@@ -190,8 +190,8 @@ function NewProjectDialog({ onCancel, onCreate }: { onCancel: () => void; onCrea
               <span className="muted">BPM</span>
             </div>
           </div>
-          <label className="field"><span>Measures</span><input className="input" type="number" min={1} max={400} value={o.measures} onChange={(e) => set({ measures: Math.max(1, Number(e.target.value)) })} /></label>
-          <div className="field"><span>Instruments</span>
+          <label className="field"><span>Compases</span><input className="input" type="number" min={1} max={400} value={o.measures} onChange={(e) => set({ measures: Math.max(1, Number(e.target.value)) })} /></label>
+          <div className="field"><span>Instrumentos</span>
             <div className="checks">
               {Object.values(INSTRUMENTS).map((i) => (
                 <label key={i.id}>
@@ -203,8 +203,8 @@ function NewProjectDialog({ onCancel, onCreate }: { onCancel: () => void; onCrea
           </div>
         </div>
         <footer>
-          <button type="button" className="btn ghost" onClick={onCancel}>Cancel</button>
-          <button type="submit" className="btn primary" disabled={!o.instruments.length || !o.title.trim()}>Create</button>
+          <button type="button" className="btn ghost" onClick={onCancel}>Cancelar</button>
+          <button type="submit" className="btn primary" disabled={!o.instruments.length || !o.title.trim()}>Crear</button>
         </footer>
       </form>
     </div>

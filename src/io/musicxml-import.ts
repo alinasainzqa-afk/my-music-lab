@@ -70,7 +70,7 @@ export function fromMusicXML(xml: string): ImportResult {
   const doc = new DOMParser().parseFromString(xml, 'application/xml');
   const root = doc.documentElement as unknown as El;
   if (!root || root.nodeName !== 'score-partwise') {
-    throw new Error(root?.nodeName === 'score-timewise' ? 'Timewise MusicXML is not supported yet' : 'Not a MusicXML partwise document');
+    throw new Error(root?.nodeName === 'score-timewise' ? 'Todavía no se admite MusicXML timewise' : 'No es un documento MusicXML partwise');
   }
   const title = text(kid(root, 'work'), 'work-title') ?? text(root, 'movement-title') ?? 'Imported score';
   const ident = kid(root, 'identification');
@@ -124,7 +124,7 @@ export function fromMusicXML(xml: string): ImportResult {
           }
           if (t) timeSig = { beats: Number(text(t, 'beats') ?? 4), beatType: Number(text(t, 'beat-type') ?? 4) };
         } else if (mi > 0 && (k || t)) {
-          warnings.push(`${name}: key/time change in measure ${mi + 1} ignored (per-measure changes are planned)`);
+          warnings.push(`${name}: cambio de armadura/compás en el compás ${mi + 1} ignorado (los cambios por compás están planeados)`);
         }
       }
       for (const s of Array.from(mEl.getElementsByTagName('sound'))) {
@@ -147,7 +147,7 @@ export function fromMusicXML(xml: string): ImportResult {
           if (end) {
             const nums = (end.getAttribute('number') ?? '').split(/[ ,]+/).map(Number).filter((x) => x > 0);
             const type = end.getAttribute('type');
-            if (nums.length !== 1 || nums[0] > 2) warn('ending', 'Only 1st and 2nd endings are supported; other ending brackets were dropped');
+            if (nums.length !== 1 || nums[0] > 2) warn('ending', 'Solo se admiten las casillas 1 y 2; las demás se descartaron');
             else if (type === 'start') voltas.push({ start: mi, end: mi, number: nums[0] });
             else {
               const v = [...voltas].reverse().find((x) => x.number === nums[0]);
@@ -159,7 +159,7 @@ export function fromMusicXML(xml: string): ImportResult {
           if (h) {
             const offset = Math.round((Number(text(el, 'offset') ?? 0) * PPQ) / divisions);
             if (!chords.some((c) => c.measureIndex === mi && c.offset === pos + offset)) chords.push({ ...h, id: newId('h'), measureIndex: mi, offset: pos + offset });
-          } else warn('harm', 'Some chord symbols could not be read and were skipped');
+          } else warn('harm', 'Algunos cifrados no se pudieron leer y se omitieron');
         } else if (el.nodeName === 'direction') {
           const reh = kid(kid(el, 'direction-type') ?? el, 'rehearsal');
           const name = reh?.textContent?.trim();
@@ -181,12 +181,12 @@ export function fromMusicXML(xml: string): ImportResult {
             continue;
           }
           if (staff !== 1) {
-            warn(`staff-${name}`, `${name}: only the first staff imported (multi-staff parts are planned)`);
+            warn(`staff-${name}`, `${name}: se importó solo el primer pentagrama (las partes de varios pentagramas están planeadas)`);
             continue;
           }
           const voice = text(n, 'voice');
           if ((voice && voice !== '1') || kid(n, 'grace') || kid(n, 'cue')) {
-            if (voice && voice !== '1') warn(`voice-${name}`, `${name}: only voice 1 imported (multiple voices are planned)`);
+            if (voice && voice !== '1') warn(`voice-${name}`, `${name}: se importó solo la voz 1 (las voces múltiples están planeadas)`);
             continue;
           }
           const durDiv = Number(text(n, 'duration') ?? 0);
@@ -195,7 +195,7 @@ export function fromMusicXML(xml: string): ImportResult {
           const dots = Math.min(2, kids(n, 'dot').length) as 0 | 1 | 2;
           const restEl = kid(n, 'rest');
           const duration = typeText && TYPES.includes(typeText) ? { type: typeText, dots } : durationFromTicks(t);
-          if (kid(n, 'time-modification')) warnings.push(`${name} m.${mi + 1}: tuplets are not supported yet, imported approximately`);
+          if (kid(n, 'time-modification')) warnings.push(`${name} c.${mi + 1}: todavía no se admiten grupos irregulares; importado de forma aproximada`);
           const isChordNote = !!kid(n, 'chord');
           if (restEl) {
             if (restEl.getAttribute('measure') === 'yes' || (!typeText && t === measureTicks(timeSig))) {
@@ -209,11 +209,11 @@ export function fromMusicXML(xml: string): ImportResult {
           }
           const pEl2 = kid(n, 'pitch');
           if (!pEl2) {
-            warnings.push(`${name} m.${mi + 1}: unpitched note skipped`);
+            warnings.push(`${name} c.${mi + 1}: nota sin altura omitida`);
             continue;
           }
           if (!duration) {
-            warnings.push(`${name} m.${mi + 1}: unsupported duration skipped`);
+            warnings.push(`${name} c.${mi + 1}: duración no admitida omitida`);
             continue;
           }
           const p = { step: text(pEl2, 'step') as Step, alter: Math.round(Number(text(pEl2, 'alter') ?? 0)), octave: Number(text(pEl2, 'octave')) };
@@ -249,14 +249,14 @@ export function fromMusicXML(xml: string): ImportResult {
       for (const e of events) {
         const len = e.kind === 'rest' && e.measureRest ? cap : ticks(e.duration);
         if (sum + len > cap) {
-          warnings.push(`${name} m.${mi + 1}: overfull measure truncated`);
+          warnings.push(`${name} c.${mi + 1}: compás desbordado, recortado`);
           break;
         }
         fitted.push(e);
         sum += len;
       }
       if (sum < cap) {
-        if (fitted.length) warnings.push(`${name} m.${mi + 1}: incomplete measure (pickup?) padded with rests`);
+        if (fitted.length) warnings.push(`${name} c.${mi + 1}: compás incompleto (¿anacrusa?) completado con silencios`);
         fitted.push(...fillRests(sum, cap - sum, timeSig));
       }
       // Sort chord pitches low → high, carrying any TAB positions along with their pitch.
@@ -274,7 +274,7 @@ export function fromMusicXML(xml: string): ImportResult {
       measures.push({ id: newId('m'), events: fitted });
     }
     const inst = guessInstrument(name, clefSign, octaveChange);
-    if (inst.guessed) warnings.push(`"${name}" mapped to ${INSTRUMENTS[inst.id].name} (only violin, guitar, bass and melodica exist so far)`);
+    if (inst.guessed) warnings.push(`"${name}" asignada a ${INSTRUMENTS[inst.id].name} (por ahora solo hay violín, guitarra, bajo y melódica)`);
     const part: Part = { id: newId('p'), instrumentId: inst.id, name, measures, volume: 0.8, pan: 0, muted: false, solo: false };
     if (tabStaff && INSTRUMENTS[inst.id].tuning) {
       part.tab = true;

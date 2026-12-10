@@ -158,7 +158,7 @@ describe('editing keeps measures full', () => {
     let { s } = writeSeq(newScore(), [['C5', dur('whole')], ['C5', dur('whole')], ['C5', dur('whole')]]);
     s = addPart(s, 'bass');
     expect(s.parts[1].measures.length).toBe(s.parts[0].measures.length);
-    expect(s.parts[1].name).toBe('Electric Bass');
+    expect(s.parts[1].name).toBe('Bajo eléctrico');
   });
 });
 
@@ -239,7 +239,7 @@ describe('validation', () => {
   it('warns about notes outside the instrument range', () => {
     const { s } = writeSeq(newScore(), [['C3', dur('quarter')]]);
     const w = validateScore(s).filter((i) => i.level === 'warning');
-    expect(w[0].message).toMatch(/outside the violin range/);
+    expect(w[0].message).toMatch(/Do3 está fuera del registro de violín/);
   });
   it('detects corrupted measures', () => {
     const s = newScore();

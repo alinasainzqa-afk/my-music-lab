@@ -4,12 +4,13 @@ import { CONCEPTS, DIMENSIONS, DIMENSION_LABEL, Dimension, conceptById } from '.
 import { VOICE_RANGES, VoiceRange } from '../learning/drills';
 import { Evidence, ago } from '../learning/skills';
 import { LearningRepository, MusicianProfile } from '../persistence/db';
-import { pitchName, fromMidi } from '../domain/pitch';
+import { fromMidi } from '../domain/pitch';
+import { notaOct } from '../domain/chords';
 
-const LEVELS: [string, number][] = [['Strong', 0.85], ['Fair', 0.6], ['Weak', 0.35]];
-const WHEN: [string, number][] = [['Recently', 0], ['About a year ago', 1], ['3+ years ago', 3]];
+const LEVELS: [string, number][] = [['Firme', 0.85], ['Aceptable', 0.6], ['Flojo', 0.35]];
+const WHEN: [string, number][] = [['Hace poco', 0], ['Hace un año, más o menos', 1], ['Hace 3 años o más', 3]];
 const YEAR = 365 * 86_400_000;
-const levelName = (s: number) => (s >= 0.75 ? 'Strong' : s >= 0.5 ? 'Fair' : 'Weak');
+const levelName = (s: number) => (s >= 0.75 ? 'Firme' : s >= 0.5 ? 'Aceptable' : 'Flojo');
 const whenOf = (at: number, now: number) => ((now - at) / YEAR >= 2 ? 3 : (now - at) / YEAR >= 0.5 ? 1 : 0);
 
 export function Profile({ learning, onChanged }: { learning: LearningRepository; onChanged: () => void }) {
@@ -38,10 +39,10 @@ export function Profile({ learning, onChanged }: { learning: LearningRepository;
     return () => clearTimeout(t);
   }, [p]);
 
-  if (!p) return <div className="placeholder"><div className="muted">Loading…</div></div>;
+  if (!p) return <div className="placeholder"><div className="muted">Cargando…</div></div>;
   const set = (patch: Partial<MusicianProfile>) => setP({ ...p, ...patch });
   const setReport = async (e: Evidence | { conceptId: string; dimension: Dimension }, level: number | null, when: number) => {
-    await learning.setSelfReport(e.conceptId, e.dimension, level, now - when * YEAR, 'Edited in Profile');
+    await learning.setSelfReport(e.conceptId, e.dimension, level, now - when * YEAR, 'Editado en el Perfil');
     await loadSelf();
     onChanged();
   };
@@ -49,12 +50,12 @@ export function Profile({ learning, onChanged }: { learning: LearningRepository;
   return (
     <>
       <div className="toolbar">
-        <span className="title">Profile</span>
-        <span className="status-dot">{saved ? 'Saved locally' : 'Saving…'}</span>
+        <span className="title">Perfil</span>
+        <span className="status-dot">{saved ? 'Guardado localmente' : 'Guardando…'}</span>
       </div>
       <div className="profile">
         <section>
-          <h3>Musical background</h3>
+          <h3>Formación musical</h3>
           <textarea className="input" rows={4} value={p.background} onChange={(e) => set({ background: e.target.value })} />
           <div className="inst-rows">
             {p.instruments.map((x, i) => (
@@ -62,40 +63,40 @@ export function Profile({ learning, onChanged }: { learning: LearningRepository;
                 <select className="input" value={x.id} onChange={(e) => set({ instruments: p.instruments.map((y, j) => (j === i ? { ...y, id: e.target.value } : y)) })} style={{ width: 150 }}>
                   {Object.values(INSTRUMENTS).map((ins) => <option key={ins.id} value={ins.id}>{ins.name}</option>)}
                 </select>
-                <input className="input" placeholder="Years" value={x.years} onChange={(e) => set({ instruments: p.instruments.map((y, j) => (j === i ? { ...y, years: e.target.value } : y)) })} style={{ width: 70 }} />
-                <input className="input" placeholder="Notes (repertoire, groups…)" value={x.note} onChange={(e) => set({ instruments: p.instruments.map((y, j) => (j === i ? { ...y, note: e.target.value } : y)) })} />
-                <button className="btn ghost sm danger" onClick={() => set({ instruments: p.instruments.filter((_, j) => j !== i) })} aria-label="Remove instrument">×</button>
+                <input className="input" placeholder="Años" value={x.years} onChange={(e) => set({ instruments: p.instruments.map((y, j) => (j === i ? { ...y, years: e.target.value } : y)) })} style={{ width: 70 }} />
+                <input className="input" placeholder="Notas (repertorio, grupos…)" value={x.note} onChange={(e) => set({ instruments: p.instruments.map((y, j) => (j === i ? { ...y, note: e.target.value } : y)) })} />
+                <button className="btn ghost sm danger" onClick={() => set({ instruments: p.instruments.filter((_, j) => j !== i) })} aria-label="Quitar instrumento">×</button>
               </div>
             ))}
-            <button className="btn sm" onClick={() => set({ instruments: [...p.instruments, { id: 'bass', years: '', note: '' }] })}>+ Instrument</button>
+            <button className="btn sm" onClick={() => set({ instruments: [...p.instruments, { id: 'bass', years: '', note: '' }] })}>+ Instrumento</button>
           </div>
-          <label className="field"><span>Goals</span><textarea className="input" rows={2} placeholder="e.g. get my intonation back, learn bass lines, play by ear" value={p.goals} onChange={(e) => set({ goals: e.target.value })} /></label>
+          <label className="field"><span>Objetivos</span><textarea className="input" rows={2} placeholder="por ej. recuperar la afinación, aprender líneas de bajo, tocar de oído" value={p.goals} onChange={(e) => set({ goals: e.target.value })} /></label>
         </section>
 
         <section>
-          <h3>Practice settings</h3>
+          <h3>Ajustes de práctica</h3>
           <div className="row" style={{ gap: 12, flexWrap: 'wrap' }}>
-            <label className="field"><span>Singing range</span>
+            <label className="field"><span>Registro para cantar</span>
               <select className="input" value={p.voiceRange} onChange={(e) => set({ voiceRange: e.target.value as VoiceRange })}>
-                {(Object.keys(VOICE_RANGES) as VoiceRange[]).map((r) => <option key={r} value={r}>{r} ({VOICE_RANGES[r].map((m) => pitchName(fromMidi(m, 0))).join('–')})</option>)}
+                {(Object.keys(VOICE_RANGES) as VoiceRange[]).map((r) => <option key={r} value={r}>{({ low: 'grave', mid: 'medio', high: 'agudo' } as const)[r]} ({VOICE_RANGES[r].map((m) => notaOct(fromMidi(m, 0))).join('–')})</option>)}
               </select>
             </label>
-            <label className="field"><span>Note reading clefs</span>
+            <label className="field"><span>Claves para lectura</span>
               <select className="input" value={p.clefs} onChange={(e) => set({ clefs: e.target.value as MusicianProfile['clefs'] })}>
-                <option value="both">Both</option><option value="treble">Treble</option><option value="bass">Bass</option>
+                <option value="both">Las dos</option><option value="treble">Sol</option><option value="bass">Fa</option>
               </select>
             </label>
           </div>
         </section>
 
         <section>
-          <h3>Self-assessment</h3>
+          <h3>Autoevaluación</h3>
           <p className="muted">
-            What you know from before the app existed. {p.seededAt ? `It was filled in from your project brief on ${new Date(p.seededAt).toLocaleDateString()}, dated three years back to match your break, so those skills show as "to refresh" rather than "new". ` : ''}
-            Self-reports weigh as much as about eight drill answers; once you practise, your recent results take over.
+            Lo que sabés de antes de usar la app. {p.seededAt ? `Se completó a partir de tu brief del proyecto el ${new Date(p.seededAt).toLocaleDateString()}, con fecha de hace tres años para coincidir con tu parate, así que esas habilidades aparecen "para repasar" y no "nuevas". ` : ''}
+            Una autoevaluación pesa como unas ocho respuestas de práctica; cuando practicás, tus resultados recientes pasan a mandar.
           </p>
           <table className="self-table">
-            <thead><tr><th>Concept</th><th>Dimension</th><th>Level</th><th>Last used</th><th>Source</th><th /></tr></thead>
+            <thead><tr><th>Tema</th><th>Dimensión</th><th>Nivel</th><th>Última vez</th><th>Fuente</th><th /></tr></thead>
             <tbody>
               {self.map((e) => (
                 <tr key={e.id}>
@@ -112,7 +113,7 @@ export function Profile({ learning, onChanged }: { learning: LearningRepository;
                     </select>
                   </td>
                   <td className="muted">{e.note}</td>
-                  <td><button className="btn ghost sm danger" onClick={() => setReport(e, null, 0)} aria-label="Remove self-report">×</button></td>
+                  <td><button className="btn ghost sm danger" onClick={() => setReport(e, null, 0)} aria-label="Quitar autoevaluación">×</button></td>
                 </tr>
               ))}
               <tr className="add-row">
@@ -136,28 +137,28 @@ export function Profile({ learning, onChanged }: { learning: LearningRepository;
                     {WHEN.map(([l, y]) => <option key={y} value={y}>{l}</option>)}
                   </select>
                 </td>
-                <td colSpan={2}><button className="btn sm" onClick={() => setReport({ conceptId: add.concept, dimension: add.dim }, add.level, add.when)}>Add / replace</button></td>
+                <td colSpan={2}><button className="btn sm" onClick={() => setReport({ conceptId: add.concept, dimension: add.dim }, add.level, add.when)}>Agregar / reemplazar</button></td>
               </tr>
             </tbody>
           </table>
         </section>
 
         <section>
-          <h3>Taste profile <span className="tag planned">Planned · Phase 7</span></h3>
-          <p className="muted">Long-term favourites, current obsessions, curiosities and dislikes, scoped per song, artist or genre, for the discovery card. Not implemented yet.</p>
+          <h3>Perfil de gustos <span className="tag planned">Planeado · Fase 7</span></h3>
+          <p className="muted">Favoritos de siempre, obsesiones del momento, curiosidades y cosas que no te gustan, por canción, artista o género, para la tarjeta de descubrimiento. Todavía no implementado.</p>
         </section>
 
         <section>
-          <h3>Your data</h3>
-          <p className="muted">Everything here lives in this browser (IndexedDB). Library → Backup includes your learning history and this profile.</p>
+          <h3>Tus datos</h3>
+          <p className="muted">Todo esto vive en este navegador (IndexedDB). Biblioteca → Backup incluye tu historial de aprendizaje y este perfil.</p>
           <button className="btn danger" onClick={async () => {
-            if (!confirm('Delete all drill answers, logged practice, lesson marks, self-assessments and drill levels? This cannot be undone (unless you have a backup). Your profile text is kept.')) return;
+            if (!confirm('¿Borrar todas las respuestas de práctica, la práctica registrada, las lecciones marcadas, las autoevaluaciones y los niveles? No se puede deshacer (salvo que tengas un backup). El texto de tu perfil se mantiene.')) return;
             await learning.resetLearning();
             await learning.saveProfile({ ...p, seededAt: null });
             setP({ ...p, seededAt: null });
             await loadSelf();
             onChanged();
-          }}>Reset learning data…</button>
+          }}>Borrar datos de aprendizaje…</button>
         </section>
       </div>
     </>

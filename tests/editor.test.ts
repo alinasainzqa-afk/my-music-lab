@@ -83,7 +83,7 @@ describe('editor state', () => {
     const [m1, m2] = st.present.parts[0].measures;
     expect(m1.events.at(-1)).toMatchObject({ kind: 'note', duration: dur('quarter'), tieToNext: true });
     expect(m2.events[0]).toMatchObject({ kind: 'note', duration: dur('quarter') });
-    expect(st.message?.text).toMatch(/tied/);
+    expect(st.message?.text).toMatch(/ligad/);
     st = run(st, { type: 'undo' });
     expect(st.present.parts[0].measures[1].events[0].kind).toBe('rest');
   });

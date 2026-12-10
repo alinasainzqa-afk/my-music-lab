@@ -4,7 +4,7 @@
  */
 import { chordName } from './chords';
 import { PPQ, TimeSignature, durationLabel } from './duration';
-import { pitchName } from './pitch';
+import { notaOct } from './chords';
 import { MusicEvent, Part, Score, keyName, onsets } from './score';
 
 export interface MeasureChange {
@@ -36,15 +36,15 @@ export interface ScoreDiff {
 
 function describe(e: MusicEvent): string {
   if (e.kind === 'rest') return 'rest';
-  const p = e.pitches.map(pitchName).join('+');
+  const p = e.pitches.map(notaOct).join('+');
   const extra = [e.dynamic, ...(e.articulations ?? [])].filter(Boolean);
-  const slur = `${e.slurStart ? ' slur→' : ''}${e.slurStop ? ' →slur' : ''}`;
-  return `${p} ${durationLabel(e.duration)}${e.tieToNext ? ' (tied)' : ''}${slur}${extra.length ? ` [${extra.join(', ')}]` : ''}`;
+  const slur = `${e.slurStart ? ' ligadura→' : ''}${e.slurStop ? ' →ligadura' : ''}`;
+  return `${p} ${durationLabel(e.duration)}${e.tieToNext ? ' (ligada)' : ''}${slur}${extra.length ? ` [${extra.join(', ')}]` : ''}`;
 }
 
 const beatLabel = (t: number, ts: TimeSignature) => {
   const beat = 1 + t / ((PPQ * 4) / ts.beatType);
-  return `beat ${Number.isInteger(beat) ? beat : beat.toFixed(2).replace(/0$/, '')}`;
+  return `tiempo ${Number.isInteger(beat) ? beat : beat.toFixed(2).replace(/0$/, '')}`;
 };
 
 /** Parts are matched by id (versions of one project keep ids), then by instrument and name. */
@@ -65,10 +65,10 @@ export function matchParts(a: Score, b: Score): PartMatch[] {
 
 export function diffScores(a: Score, b: Score): ScoreDiff {
   const global: string[] = [];
-  if (a.title !== b.title) global.push(`Title: “${a.title}” → “${b.title}”`);
-  if (a.keyFifths !== b.keyFifths || a.mode !== b.mode) global.push(`Key: ${keyName(a.keyFifths, a.mode)} → ${keyName(b.keyFifths, b.mode)}`);
+  if (a.title !== b.title) global.push(`Título: “${a.title}” → “${b.title}”`);
+  if (a.keyFifths !== b.keyFifths || a.mode !== b.mode) global.push(`Tonalidad: ${keyName(a.keyFifths, a.mode)} → ${keyName(b.keyFifths, b.mode)}`);
   if (a.timeSig.beats !== b.timeSig.beats || a.timeSig.beatType !== b.timeSig.beatType)
-    global.push(`Meter: ${a.timeSig.beats}/${a.timeSig.beatType} → ${b.timeSig.beats}/${b.timeSig.beatType}`);
+    global.push(`Compás: ${a.timeSig.beats}/${a.timeSig.beatType} → ${b.timeSig.beats}/${b.timeSig.beatType}`);
   if (a.tempoBpm !== b.tempoBpm) global.push(`Tempo: ♩=${a.tempoBpm} → ♩=${b.tempoBpm}`);
 
   const parts = matchParts(a, b);
@@ -78,17 +78,17 @@ export function diffScores(a: Score, b: Score): ScoreDiff {
   const count = Math.max(a.parts[0]?.measures.length ?? 0, b.parts[0]?.measures.length ?? 0);
   const la = a.parts[0]?.measures.length ?? 0;
   const lb = b.parts[0]?.measures.length ?? 0;
-  if (la !== lb) global.push(`Length: ${la} → ${lb} measures`);
+  if (la !== lb) global.push(`Largo: ${la} → ${lb} compases`);
 
   for (const pm of parts) {
     if (!pm.a || !pm.b) {
       const p = (pm.a ?? pm.b)!;
-      global.push(`Part ${pm.a ? 'removed' : 'added'}: ${p.name}`);
+      global.push(`Parte ${pm.a ? 'quitada' : 'agregada'}: ${p.name}`);
       for (const m of p.measures) for (const e of m.events) if (e.kind === 'note') (pm.a ? aEvents : bEvents).add(e.id);
       continue;
     }
-    if (pm.a.name !== pm.b.name) global.push(`Part renamed: ${pm.a.name} → ${pm.b.name}`);
-    if (pm.a.instrumentId !== pm.b.instrumentId) global.push(`${pm.b.name}: instrument changed`);
+    if (pm.a.name !== pm.b.name) global.push(`Parte renombrada: ${pm.a.name} → ${pm.b.name}`);
+    if (pm.a.instrumentId !== pm.b.instrumentId) global.push(`${pm.b.name}: cambió el instrumento`);
     for (let mi = 0; mi < count; mi++) {
       const ma = pm.a.measures[mi];
       const mb = pm.b.measures[mi];
@@ -112,8 +112,8 @@ export function diffScores(a: Score, b: Score): ScoreDiff {
         if (dx === dy) continue;
         if (x) aEvents.add(x.id);
         if (y) bEvents.add(y.id);
-        if (!x) details.push(`${beatLabel(t, b.timeSig)}: now ${dy}`);
-        else if (!y) details.push(`${beatLabel(t, a.timeSig)}: ${dx} is gone`);
+        if (!x) details.push(`${beatLabel(t, b.timeSig)}: ahora ${dy}`);
+        else if (!y) details.push(`${beatLabel(t, a.timeSig)}: ya no está ${dx}`);
         else details.push(`${beatLabel(t, b.timeSig)}: ${dx} → ${dy}`);
       }
       if (details.length) measures.push({ measureIndex: mi, where: pm.name, kind: 'changed', details });
@@ -126,12 +126,12 @@ export function diffScores(a: Score, b: Score): ScoreDiff {
   for (let mi = 0; mi < count; mi++) {
     const ca = chordsIn(a, mi);
     const cb = chordsIn(b, mi);
-    if (ca !== cb) measures.push({ measureIndex: mi, where: 'Chord symbols', kind: 'changed', details: [`${ca.replace(/@/g, ' ') || 'none'} → ${cb.replace(/@/g, ' ') || 'none'}`] });
+    if (ca !== cb) measures.push({ measureIndex: mi, where: 'Cifrado', kind: 'changed', details: [`${ca.replace(/@/g, ' ') || 'nada'} → ${cb.replace(/@/g, ' ') || 'nada'}`] });
     const marks = (s: Score) =>
-      `${s.repeatStarts?.includes(mi) ? '𝄆' : ''}${s.repeatEnds?.includes(mi) ? '𝄇' : ''}${(s.voltas ?? []).filter((v) => mi >= v.start && mi <= v.end).map((v) => ` ${v.number}. ending`).join('')}`.trim();
+      `${s.repeatStarts?.includes(mi) ? '𝄆' : ''}${s.repeatEnds?.includes(mi) ? '𝄇' : ''}${(s.voltas ?? []).filter((v) => mi >= v.start && mi <= v.end).map((v) => ` casilla ${v.number}`).join('')}`.trim();
     const ra = marks(a);
     const rb = marks(b);
-    if (ra !== rb) measures.push({ measureIndex: mi, where: 'Repeats', kind: 'changed', details: [`${ra || 'none'} → ${rb || 'none'}`] });
+    if (ra !== rb) measures.push({ measureIndex: mi, where: 'Repeticiones', kind: 'changed', details: [`${ra || 'nada'} → ${rb || 'nada'}`] });
   }
 
   measures.sort((x, y) => x.measureIndex - y.measureIndex);

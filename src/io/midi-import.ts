@@ -44,15 +44,15 @@ export function fromMidiFile(bytes: Uint8Array, title: string, opts: MidiImportO
 
   const tempos = midi.header.tempos;
   const tempoBpm = Math.round(tempos[0]?.bpm ?? 120);
-  if (new Set(tempos.map((t) => Math.round(t.bpm))).size > 1) warnings.push(`The file changes tempo ${tempos.length - 1} time(s); only the first tempo (${tempoBpm} BPM) is kept`);
+  if (new Set(tempos.map((t) => Math.round(t.bpm))).size > 1) warnings.push(`El archivo cambia de tempo ${tempos.length - 1} vez/veces; se conserva solo el primero (${tempoBpm} BPM)`);
 
   const ts0 = midi.header.timeSignatures[0]?.timeSignature ?? [4, 4];
   const timeSig = { beats: ts0[0], beatType: ts0[1] };
   if (![2, 4, 8, 16].includes(timeSig.beatType)) {
-    warnings.push(`Unusual time signature ${ts0[0]}/${ts0[1]} replaced by 4/4`);
+    warnings.push(`Compás poco habitual ${ts0[0]}/${ts0[1]} reemplazado por 4/4`);
     Object.assign(timeSig, { beats: 4, beatType: 4 });
   }
-  if (midi.header.timeSignatures.length > 1) warnings.push('Meter changes inside the file are ignored (per-measure changes are planned)');
+  if (midi.header.timeSignatures.length > 1) warnings.push('Se ignoran los cambios de compás dentro del archivo (los cambios por compás están planeados)');
 
   const ks = midi.header.keySignatures[0];
   let keyFifths = 0;
@@ -61,7 +61,7 @@ export function fromMidiFile(bytes: Uint8Array, title: string, opts: MidiImportO
     mode = ks.scale === 'minor' ? 'minor' : 'major';
     // @tonejs/midi reports the key-signature *of the major key* by number of sharps/flats; minor keys share it.
     keyFifths = KEY_FIFTHS[ks.key.replace('♭', 'b').replace('♯', '#')] ?? 0;
-  } else warnings.push(ks ? 'Invalid key signature in the file: C major assumed (spelling of accidentals may be off)' : 'No key signature in the file: C major assumed (spelling of accidentals may be off)');
+  } else warnings.push(ks ? 'Armadura inválida en el archivo: se asumió Do mayor (las alteraciones pueden quedar mal escritas)' : 'El archivo no tiene armadura: se asumió Do mayor (las alteraciones pueden quedar mal escritas)');
 
   const q = (t: number) => Math.round((t * scale) / grid) * grid;
   let total = 0;
@@ -73,7 +73,7 @@ export function fromMidiFile(bytes: Uint8Array, title: string, opts: MidiImportO
   for (const tr of midi.tracks) {
     if (!tr.notes.length) continue;
     if (tr.channel === 9) {
-      warnings.push(`Drum track "${tr.name || 'drums'}" skipped (percussion notation is planned)`);
+      warnings.push(`Pista de batería "${tr.name || 'batería'}" omitida (la notación de percusión está planeada)`);
       continue;
     }
     const groups = new Map<number, { length: number; midis: number[] }>();
@@ -100,14 +100,14 @@ export function fromMidiFile(bytes: Uint8Array, title: string, opts: MidiImportO
     const all = notes.flatMap((n) => n.midis).sort((a, b) => a - b);
     tracks.push({ name: tr.name || tr.instrument.name || `Track ${tracks.length + 1}`, program: tr.instrument.number, notes, median: all[Math.floor(all.length / 2)] });
   }
-  if (!tracks.length) throw new Error('The MIDI file contains no pitched notes');
-  if (truncated) warnings.push(`${truncated} overlapping note(s) were shortened: only one voice per part is supported, so independent lines in one track were merged`);
+  if (!tracks.length) throw new Error('El archivo MIDI no tiene notas con altura');
+  if (truncated) warnings.push(`${truncated} nota(s) superpuestas se acortaron: solo se admite una voz por parte, así que las líneas independientes de una pista se unieron`);
 
   const end = Math.max(...tracks.flatMap((t) => t.notes.map((n) => n.start + n.length)));
   const measureCount = Math.max(1, Math.ceil(end / mt));
   const parts: Part[] = tracks.map((t) => {
     const inst = guessInstrument(t.program, t.name, t.median);
-    if (inst.guessed) warnings.push(`"${t.name}" mapped to ${INSTRUMENTS[inst.id].name} by its register`);
+    if (inst.guessed) warnings.push(`"${t.name}" asignada a ${INSTRUMENTS[inst.id].name} por su registro`);
     const measures = measuresFromTimed(
       t.notes.map((n) => ({ start: n.start, length: n.length, pitches: n.midis.map((m) => fromMidi(m, keyFifths)) })),
       measureCount,
@@ -118,7 +118,7 @@ export function fromMidiFile(bytes: Uint8Array, title: string, opts: MidiImportO
 
   const onGridPercent = total ? Math.round((onGrid / total) * 100) : 100;
   warnings.unshift(
-    `Draft transcription: quantized to ${opts.grid === 'eighth' ? 'eighths' : 'sixteenths'}; ${onGridPercent}% of note onsets were within 10% of a grid line (so little timing changed). Tuplets, swing and expressive timing are approximated, and note spelling follows the key signature.`,
+    `Transcripción borrador: cuantizada a ${opts.grid === 'eighth' ? 'corcheas' : 'semicorcheas'}; el ${onGridPercent}% de los ataques cayó a menos del 10% de una línea de la grilla (así que el ritmo cambió poco). Los grupos irregulares, el swing y el timing expresivo son aproximados, y la escritura de las notas sigue la armadura.`,
   );
   return { score: { id: newId('s'), title, composer: '', tempoBpm, keyFifths, mode, timeSig, parts }, warnings, onGridPercent };
 }

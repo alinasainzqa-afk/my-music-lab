@@ -13,8 +13,8 @@ import { Library } from './Library';
 type View = 'library' | 'editor' | 'academy' | 'ear' | 'profile' | 'improv' | 'compose' | { planned: string; phase: string; text: string };
 
 const PLANNED: { key: string; label: string; icon: keyof typeof Icon; phase: string; text: string }[] = [
-  { key: 'studio', label: 'Studio', icon: 'studio', phase: 'Phase 6', text: 'Import phone recordings, trim, loop, layer, mix and export WAV, plus a bridge to REAPER.' },
-  { key: 'assistant', label: 'Assistant', icon: 'assistant', phase: 'Phase 7', text: 'An opt-in contextual assistant in Rioplatense Spanish, plus the daily discovery card and your taste profile.' },
+  { key: 'studio', label: 'Estudio', icon: 'studio', phase: 'Fase 6', text: 'Importar grabaciones del celular, recortar, loopear, superponer, mezclar y exportar WAV, más un puente con REAPER.' },
+  { key: 'assistant', label: 'Asistente', icon: 'assistant', phase: 'Fase 7', text: 'Un asistente contextual en rioplatense, que se activa solo si querés, más la tarjeta diaria de descubrimiento y tu perfil de gustos.' },
 ];
 
 export function App() {
@@ -47,26 +47,26 @@ export function App() {
 
   return (
     <div className="shell">
-      <nav className="rail" aria-label="Modules">
+      <nav className="rail" aria-label="Módulos">
         <div className="logo" title="My Music Lab">ML</div>
-        <button className={view === 'library' ? 'active' : ''} title="Library" onClick={() => setView('library')}><Icon.library /></button>
-        <button className={view === 'editor' ? 'active' : ''} title={projectId ? 'Score editor' : 'Score editor (open a project first)'} disabled={!projectId} onClick={() => projectId && setView('editor')}><Icon.score /></button>
+        <button className={view === 'library' ? 'active' : ''} title="Biblioteca" onClick={() => setView('library')}><Icon.library /></button>
+        <button className={view === 'editor' ? 'active' : ''} title={projectId ? 'Editor de partituras' : 'Editor de partituras (primero abrí un proyecto)'} disabled={!projectId} onClick={() => projectId && setView('editor')}><Icon.score /></button>
         <div className="sep" />
-        <button className={view === 'academy' ? 'active' : ''} title="Academy" onClick={() => setView('academy')}><Icon.academy /></button>
-        <button className={view === 'ear' ? 'active' : ''} title="Ear training" onClick={() => setView('ear')}><Icon.ear /></button>
-        <button className={view === 'improv' ? 'active' : ''} title="Improvisation" onClick={() => setView('improv')}><Icon.improv /></button>
-        <button className={view === 'compose' ? 'active' : ''} title="Composition" onClick={() => setView('compose')}><Icon.compose /></button>
+        <button className={view === 'academy' ? 'active' : ''} title="Academia" onClick={() => setView('academy')}><Icon.academy /></button>
+        <button className={view === 'ear' ? 'active' : ''} title="Entrenamiento auditivo" onClick={() => setView('ear')}><Icon.ear /></button>
+        <button className={view === 'improv' ? 'active' : ''} title="Improvisación" onClick={() => setView('improv')}><Icon.improv /></button>
+        <button className={view === 'compose' ? 'active' : ''} title="Composición" onClick={() => setView('compose')}><Icon.compose /></button>
         {PLANNED.map((p) => (
           <button
             key={p.key}
             className={`planned ${isPlanned && view.planned === p.label ? 'active' : ''}`}
-            title={`${p.label}: planned (${p.phase})`}
+            title={`${p.label}: planeado (${p.phase})`}
             onClick={() => setView({ planned: p.label, phase: p.phase, text: p.text })}
           >
             {Icon[p.icon]()}
           </button>
         ))}
-        <button className={view === 'profile' ? 'active' : ''} title="Profile" onClick={() => setView('profile')}><Icon.profile /></button>
+        <button className={view === 'profile' ? 'active' : ''} title="Perfil" onClick={() => setView('profile')}><Icon.profile /></button>
       </nav>
       <div className="main">
         {view === 'library' && <Library repo={repo} onOpen={open} />}
@@ -78,13 +78,13 @@ export function App() {
         {view === 'editor' && projectId && <Editor key={projectId} repo={repo} projectId={projectId} onClose={() => setView('library')} />}
         {isPlanned && (
           <>
-            <div className="toolbar"><span className="title">{view.planned}</span><span className="tag planned">Planned · {view.phase}</span></div>
+            <div className="toolbar"><span className="title">{view.planned}</span><span className="tag planned">Planeado · {view.phase}</span></div>
             <div className="placeholder">
               <div>
-                <span className="tag planned">Not implemented yet</span>
+                <span className="tag planned">Todavía no implementado</span>
                 <h2>{view.planned}</h2>
                 <p>{view.text}</p>
-                <p className="muted">Its design is in docs/ROADMAP.md. Nothing in this module works yet.</p>
+                <p className="muted">El diseño está en docs/ROADMAP.md. Nada de este módulo funciona todavía.</p>
               </div>
             </div>
           </>

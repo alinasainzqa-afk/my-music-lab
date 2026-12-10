@@ -36,26 +36,26 @@ interface KindInfo {
 }
 
 export const CHORD_KINDS: Record<ChordKind, KindInfo> = {
-  '': { tones: [R, M3, P5], xml: 'major', name: 'major triad' },
-  m: { tones: [R, m3, P5], xml: 'minor', name: 'minor triad' },
-  '7': { tones: [R, M3, P5, m7], xml: 'dominant', name: 'dominant seventh' },
-  maj7: { tones: [R, M3, P5, M7], xml: 'major-seventh', name: 'major seventh' },
-  m7: { tones: [R, m3, P5, m7], xml: 'minor-seventh', name: 'minor seventh' },
-  mMaj7: { tones: [R, m3, P5, M7], xml: 'major-minor', name: 'minor-major seventh' },
-  dim: { tones: [R, m3, d5], xml: 'diminished', name: 'diminished triad' },
-  dim7: { tones: [R, m3, d5, d7], xml: 'diminished-seventh', name: 'diminished seventh' },
-  m7b5: { tones: [R, m3, d5, m7], xml: 'half-diminished', name: 'half-diminished' },
-  aug: { tones: [R, M3, A5], xml: 'augmented', name: 'augmented triad' },
-  sus2: { tones: [R, M2, P5], xml: 'suspended-second', name: 'suspended second' },
-  sus4: { tones: [R, P4, P5], xml: 'suspended-fourth', name: 'suspended fourth' },
-  '7sus4': { tones: [R, P4, P5, m7], xml: 'suspended-fourth', degrees: [[7, -1]], name: 'dominant seventh sus4' },
-  '6': { tones: [R, M3, P5, M6], xml: 'major-sixth', name: 'major sixth' },
-  m6: { tones: [R, m3, P5, M6], xml: 'minor-sixth', name: 'minor sixth' },
-  '9': { tones: [R, M3, P5, m7, M9], xml: 'dominant-ninth', name: 'dominant ninth' },
-  maj9: { tones: [R, M3, P5, M7, M9], xml: 'major-ninth', name: 'major ninth' },
-  m9: { tones: [R, m3, P5, m7, M9], xml: 'minor-ninth', name: 'minor ninth' },
-  add9: { tones: [R, M3, P5, M9], xml: 'major', degrees: [[9, 0]], name: 'major add 9' },
-  '5': { tones: [R, P5], xml: 'power', name: 'power chord' },
+  '': { tones: [R, M3, P5], xml: 'major', name: 'tríada mayor' },
+  m: { tones: [R, m3, P5], xml: 'minor', name: 'tríada menor' },
+  '7': { tones: [R, M3, P5, m7], xml: 'dominant', name: 'séptima de dominante' },
+  maj7: { tones: [R, M3, P5, M7], xml: 'major-seventh', name: 'séptima mayor' },
+  m7: { tones: [R, m3, P5, m7], xml: 'minor-seventh', name: 'menor con séptima' },
+  mMaj7: { tones: [R, m3, P5, M7], xml: 'major-minor', name: 'menor con séptima mayor' },
+  dim: { tones: [R, m3, d5], xml: 'diminished', name: 'tríada disminuida' },
+  dim7: { tones: [R, m3, d5, d7], xml: 'diminished-seventh', name: 'séptima disminuida' },
+  m7b5: { tones: [R, m3, d5, m7], xml: 'half-diminished', name: 'semidisminuido' },
+  aug: { tones: [R, M3, A5], xml: 'augmented', name: 'tríada aumentada' },
+  sus2: { tones: [R, M2, P5], xml: 'suspended-second', name: 'suspendido de segunda' },
+  sus4: { tones: [R, P4, P5], xml: 'suspended-fourth', name: 'suspendido de cuarta' },
+  '7sus4': { tones: [R, P4, P5, m7], xml: 'suspended-fourth', degrees: [[7, -1]], name: 'séptima de dominante sus4' },
+  '6': { tones: [R, M3, P5, M6], xml: 'major-sixth', name: 'mayor con sexta' },
+  m6: { tones: [R, m3, P5, M6], xml: 'minor-sixth', name: 'menor con sexta' },
+  '9': { tones: [R, M3, P5, m7, M9], xml: 'dominant-ninth', name: 'novena de dominante' },
+  maj9: { tones: [R, M3, P5, M7, M9], xml: 'major-ninth', name: 'novena mayor' },
+  m9: { tones: [R, m3, P5, m7, M9], xml: 'minor-ninth', name: 'menor con novena' },
+  add9: { tones: [R, M3, P5, M9], xml: 'major', degrees: [[9, 0]], name: 'mayor con novena agregada' },
+  '5': { tones: [R, P5], xml: 'power', name: 'power chord (quinta)' },
 };
 
 const ALIASES: Record<string, ChordKind> = {
@@ -89,8 +89,21 @@ export function parseChord(text: string): Omit<ChordSymbol, 'id' | 'measureIndex
 
 const accText = (a: number) => (a > 0 ? '♯'.repeat(a) : '♭'.repeat(-a));
 
+/** Letter name, for chord symbols (cifrado americano): "B♭" */
 export function pcName(p: PitchClass): string {
   return p.step + accText(p.alter);
+}
+
+const SOLFEO: Record<Step, string> = { C: 'Do', D: 'Re', E: 'Mi', F: 'Fa', G: 'Sol', A: 'La', B: 'Si' };
+
+/** Solfège name, for single notes in prose and on the instruments: "Si♭" */
+export function nota(p: PitchClass): string {
+  return SOLFEO[p.step] + accText(p.alter);
+}
+
+/** Solfège name with octave (scientific numbering, Do4 = middle C): "Si♭3" */
+export function notaOct(p: PitchClass & { octave: number }): string {
+  return nota(p) + p.octave;
 }
 
 export function chordName(c: Pick<ChordSymbol, 'root' | 'kind' | 'bass'>): string {

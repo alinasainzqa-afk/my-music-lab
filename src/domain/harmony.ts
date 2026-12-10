@@ -3,7 +3,7 @@
  * chord–scale choices with explanations, and next-chord suggestions with their reasons.
  * Everything is spelled (C♯ ≠ D♭): scales and chords are built from intervals, not semitones.
  */
-import { ChordKind, ChordSymbol, PitchClass, chordName, chordTones, parseChord, pcName, pcSemitone } from './chords';
+import { ChordKind, ChordSymbol, PitchClass, chordName, chordTones, nota, parseChord, pcSemitone } from './chords';
 import { Step } from './pitch';
 import { Interval, transposePitch } from './transpose';
 
@@ -13,7 +13,7 @@ export interface Key {
   mode: KeyMode;
 }
 
-export const keyLabel = (k: Key) => `${pcName(k.tonic)} ${k.mode}`;
+export const keyLabel = (k: Key) => `${nota(k.tonic)} ${k.mode === 'major' ? 'mayor' : 'menor'}`;
 
 const I = (steps: number, semitones: number): Interval => ({ steps, semitones });
 const iv = {
@@ -38,23 +38,23 @@ export interface ScaleDef {
 
 const deg = (...d: string[]) => d;
 export const SCALES: Record<ScaleId, ScaleDef> = {
-  ionian: { id: 'ionian', name: 'Ionian (major)', intervals: [iv.P1, iv.M2, iv.M3, iv.P4, iv.P5, iv.M6, iv.M7], degrees: deg('1', '2', '3', '4', '5', '6', '7'), character: 'bright, settled' },
-  dorian: { id: 'dorian', name: 'Dorian', intervals: [iv.P1, iv.M2, iv.m3, iv.P4, iv.P5, iv.M6, iv.m7], degrees: deg('1', '2', '♭3', '4', '5', '6', '♭7'), character: 'minor with a lifted 6th: cool, open' },
-  phrygian: { id: 'phrygian', name: 'Phrygian', intervals: [iv.P1, iv.m2, iv.m3, iv.P4, iv.P5, iv.m6, iv.m7], degrees: deg('1', '♭2', '♭3', '4', '5', '♭6', '♭7'), character: 'dark, Spanish-tinged ♭2' },
-  lydian: { id: 'lydian', name: 'Lydian', intervals: [iv.P1, iv.M2, iv.M3, iv.A4, iv.P5, iv.M6, iv.M7], degrees: deg('1', '2', '3', '♯4', '5', '6', '7'), character: 'major with a floating ♯4' },
-  mixolydian: { id: 'mixolydian', name: 'Mixolydian', intervals: [iv.P1, iv.M2, iv.M3, iv.P4, iv.P5, iv.M6, iv.m7], degrees: deg('1', '2', '3', '4', '5', '6', '♭7'), character: 'major with a ♭7: bluesy, rock' },
-  aeolian: { id: 'aeolian', name: 'Aeolian (natural minor)', intervals: [iv.P1, iv.M2, iv.m3, iv.P4, iv.P5, iv.m6, iv.m7], degrees: deg('1', '2', '♭3', '4', '5', '♭6', '♭7'), character: 'plain minor, a little sad' },
-  locrian: { id: 'locrian', name: 'Locrian', intervals: [iv.P1, iv.m2, iv.m3, iv.P4, iv.d5, iv.m6, iv.m7], degrees: deg('1', '♭2', '♭3', '4', '♭5', '♭6', '♭7'), character: 'unstable, built on a diminished 5th' },
-  'harmonic-minor': { id: 'harmonic-minor', name: 'Harmonic minor', intervals: [iv.P1, iv.M2, iv.m3, iv.P4, iv.P5, iv.m6, iv.M7], degrees: deg('1', '2', '♭3', '4', '5', '♭6', '7'), character: 'minor with a leading tone; the ♭6–7 step is exotic' },
-  'phrygian-dominant': { id: 'phrygian-dominant', name: 'Phrygian dominant (5th mode of harmonic minor)', intervals: [iv.P1, iv.m2, iv.M3, iv.P4, iv.P5, iv.m6, iv.m7], degrees: deg('1', '♭2', '3', '4', '5', '♭6', '♭7'), character: 'a dominant that leans hard into a minor chord' },
-  'melodic-minor': { id: 'melodic-minor', name: 'Melodic minor (jazz)', intervals: [iv.P1, iv.M2, iv.m3, iv.P4, iv.P5, iv.M6, iv.M7], degrees: deg('1', '2', '♭3', '4', '5', '6', '7'), character: 'minor with a major top half' },
-  'lydian-dominant': { id: 'lydian-dominant', name: 'Lydian dominant', intervals: [iv.P1, iv.M2, iv.M3, iv.A4, iv.P5, iv.M6, iv.m7], degrees: deg('1', '2', '3', '♯4', '5', '6', '♭7'), character: 'a dominant that does not resolve down a fifth' },
-  altered: { id: 'altered', name: 'Altered (7th mode of melodic minor)', intervals: [iv.P1, iv.m2, I(1, 3), iv.M3, iv.d5, iv.m6, iv.m7], degrees: deg('1', '♭9', '♯9', '3', '♭5', '♭13', '♭7'), character: 'maximum tension before the resolution' },
-  'major-pentatonic': { id: 'major-pentatonic', name: 'Major pentatonic', intervals: [iv.P1, iv.M2, iv.M3, iv.P5, iv.M6], degrees: deg('1', '2', '3', '5', '6'), character: 'no half steps: safe, open, country/folk' },
-  'minor-pentatonic': { id: 'minor-pentatonic', name: 'Minor pentatonic', intervals: [iv.P1, iv.m3, iv.P4, iv.P5, iv.m7], degrees: deg('1', '♭3', '4', '5', '♭7'), character: 'the rock and blues workhorse' },
-  blues: { id: 'blues', name: 'Blues scale', intervals: [iv.P1, iv.m3, iv.P4, iv.d5, iv.P5, iv.m7], degrees: deg('1', '♭3', '4', '♭5', '5', '♭7'), character: 'minor pentatonic plus the blue note' },
-  'whole-half-diminished': { id: 'whole-half-diminished', name: 'Diminished (whole–half)', intervals: [iv.P1, iv.M2, iv.m3, iv.P4, iv.d5, iv.m6, iv.d7, iv.M7], degrees: deg('1', '2', '♭3', '4', '♭5', '♭6', '𝄫7', '7'), character: 'symmetrical; fits a diminished seventh chord' },
-  'half-whole-diminished': { id: 'half-whole-diminished', name: 'Dominant diminished (half–whole)', intervals: [iv.P1, iv.m2, I(1, 3), iv.M3, iv.A4, iv.P5, iv.M6, iv.m7], degrees: deg('1', '♭9', '♯9', '3', '♯11', '5', '13', '♭7'), character: 'a dominant with ♭9, ♯9, ♯11 and 13' },
+  ionian: { id: 'ionian', name: 'Jónico (mayor)', intervals: [iv.P1, iv.M2, iv.M3, iv.P4, iv.P5, iv.M6, iv.M7], degrees: deg('1', '2', '3', '4', '5', '6', '7'), character: 'luminoso, asentado' },
+  dorian: { id: 'dorian', name: 'Dórico', intervals: [iv.P1, iv.M2, iv.m3, iv.P4, iv.P5, iv.M6, iv.m7], degrees: deg('1', '2', '♭3', '4', '5', '6', '♭7'), character: 'menor con la 6ª alzada: fresco, abierto' },
+  phrygian: { id: 'phrygian', name: 'Frigio', intervals: [iv.P1, iv.m2, iv.m3, iv.P4, iv.P5, iv.m6, iv.m7], degrees: deg('1', '♭2', '♭3', '4', '5', '♭6', '♭7'), character: 'oscuro, con el ♭2 de sabor español' },
+  lydian: { id: 'lydian', name: 'Lidio', intervals: [iv.P1, iv.M2, iv.M3, iv.A4, iv.P5, iv.M6, iv.M7], degrees: deg('1', '2', '3', '♯4', '5', '6', '7'), character: 'mayor con un ♯4 que flota' },
+  mixolydian: { id: 'mixolydian', name: 'Mixolidio', intervals: [iv.P1, iv.M2, iv.M3, iv.P4, iv.P5, iv.M6, iv.m7], degrees: deg('1', '2', '3', '4', '5', '6', '♭7'), character: 'mayor con ♭7: blusero, rockero' },
+  aeolian: { id: 'aeolian', name: 'Eólico (menor natural)', intervals: [iv.P1, iv.M2, iv.m3, iv.P4, iv.P5, iv.m6, iv.m7], degrees: deg('1', '2', '♭3', '4', '5', '♭6', '♭7'), character: 'el menor de siempre, un poco triste' },
+  locrian: { id: 'locrian', name: 'Locrio', intervals: [iv.P1, iv.m2, iv.m3, iv.P4, iv.d5, iv.m6, iv.m7], degrees: deg('1', '♭2', '♭3', '4', '♭5', '♭6', '♭7'), character: 'inestable, sobre una 5ª disminuida' },
+  'harmonic-minor': { id: 'harmonic-minor', name: 'Menor armónica', intervals: [iv.P1, iv.M2, iv.m3, iv.P4, iv.P5, iv.m6, iv.M7], degrees: deg('1', '2', '♭3', '4', '5', '♭6', '7'), character: 'menor con sensible; el salto ♭6–7 suena exótico' },
+  'phrygian-dominant': { id: 'phrygian-dominant', name: 'Frigio dominante (5º modo de la menor armónica)', intervals: [iv.P1, iv.m2, iv.M3, iv.P4, iv.P5, iv.m6, iv.m7], degrees: deg('1', '♭2', '3', '4', '5', '♭6', '♭7'), character: 'un dominante que tira fuerte hacia un acorde menor' },
+  'melodic-minor': { id: 'melodic-minor', name: 'Menor melódica (jazz)', intervals: [iv.P1, iv.M2, iv.m3, iv.P4, iv.P5, iv.M6, iv.M7], degrees: deg('1', '2', '♭3', '4', '5', '6', '7'), character: 'menor con la mitad de arriba mayor' },
+  'lydian-dominant': { id: 'lydian-dominant', name: 'Lidio dominante', intervals: [iv.P1, iv.M2, iv.M3, iv.A4, iv.P5, iv.M6, iv.m7], degrees: deg('1', '2', '3', '♯4', '5', '6', '♭7'), character: 'un dominante que no resuelve una quinta abajo' },
+  altered: { id: 'altered', name: 'Alterada (7º modo de la menor melódica)', intervals: [iv.P1, iv.m2, I(1, 3), iv.M3, iv.d5, iv.m6, iv.m7], degrees: deg('1', '♭9', '♯9', '3', '♭5', '♭13', '♭7'), character: 'máxima tensión antes de resolver' },
+  'major-pentatonic': { id: 'major-pentatonic', name: 'Pentatónica mayor', intervals: [iv.P1, iv.M2, iv.M3, iv.P5, iv.M6], degrees: deg('1', '2', '3', '5', '6'), character: 'sin semitonos: segura, abierta, country/folk' },
+  'minor-pentatonic': { id: 'minor-pentatonic', name: 'Pentatónica menor', intervals: [iv.P1, iv.m3, iv.P4, iv.P5, iv.m7], degrees: deg('1', '♭3', '4', '5', '♭7'), character: 'la caballito de batalla del rock y el blues' },
+  blues: { id: 'blues', name: 'Escala de blues', intervals: [iv.P1, iv.m3, iv.P4, iv.d5, iv.P5, iv.m7], degrees: deg('1', '♭3', '4', '♭5', '5', '♭7'), character: 'pentatónica menor más la blue note' },
+  'whole-half-diminished': { id: 'whole-half-diminished', name: 'Disminuida (tono–semitono)', intervals: [iv.P1, iv.M2, iv.m3, iv.P4, iv.d5, iv.m6, iv.d7, iv.M7], degrees: deg('1', '2', '♭3', '4', '♭5', '♭6', '𝄫7', '7'), character: 'simétrica; va sobre un acorde de séptima disminuida' },
+  'half-whole-diminished': { id: 'half-whole-diminished', name: 'Disminuida dominante (semitono–tono)', intervals: [iv.P1, iv.m2, I(1, 3), iv.M3, iv.A4, iv.P5, iv.M6, iv.m7], degrees: deg('1', '♭9', '♯9', '3', '♯11', '5', '13', '♭7'), character: 'un dominante con ♭9, ♯9, ♯11 y 13' },
 };
 
 /** Spelled scale (pitch classes) on a root. */
@@ -192,7 +192,7 @@ export function analyzeChord(key: Key, c: Pick<ChordSymbol, 'root' | 'kind'>): {
   const fn = KIND_SUFFIX[c.kind] ?? ((r: string) => r + c.kind);
   // A dominant 7th on the tonic is the blues tonic (it also points to IV, but that is not how it's heard in a blues)
   if (degree === 0 && acc === '' && (c.kind === '7' || c.kind === '9') && key.mode === 'major') {
-    return { numeral: fn(ROMAN[0]), diatonic: false, note: 'dominant 7th on the tonic: the blues I7 (it can also act as V7/IV)' };
+    return { numeral: fn(ROMAN[0]), diatonic: false, note: 'séptima de dominante sobre la tónica: el I7 del blues (también puede funcionar como V7/IV)' };
   }
   const numeral = acc + fn(ROMAN[degree]);
   const diatonic = isDiatonic(key, c);
@@ -206,13 +206,13 @@ export function analyzeChord(key: Key, c: Pick<ChordSymbol, 'root' | 'kind'>): {
       const targetChord = diatonicTriad(key, ti);
       if (targetChord.kind !== 'dim') {
         const tn = KIND_SUFFIX[targetChord.kind]!(ROMAN[ti]);
-        return { numeral: `${c.kind === '7' ? 'V7' : 'V'}/${tn}`, diatonic: false, note: `secondary dominant: it is the V of ${chordName(targetChord)}` };
+        return { numeral: `${c.kind === '7' ? 'V7' : 'V'}/${tn}`, diatonic: false, note: `dominante secundario: es el V de ${chordName(targetChord)}` };
       }
     }
   }
   if (!diatonic && key.mode === 'major') {
     const minorHome = scaleNotes(key.tonic, 'aeolian');
-    if (chordTones(c).every((t) => minorHome.some((p) => samePc(p, t)))) note = `borrowed from ${pcName(key.tonic)} minor (modal interchange)`;
+    if (chordTones(c).every((t) => minorHome.some((p) => samePc(p, t)))) note = `prestado de ${nota(key.tonic)} menor (intercambio modal)`;
   }
   return { numeral, diatonic, note };
 }
@@ -329,7 +329,7 @@ function choice(chord: Pick<ChordSymbol, 'root' | 'kind'>, scale: ScaleId, reaso
     // A half step above a chord tone (other than the root for a ♭9 on dominants), sustained, clashes
     const clashesWith = ct.find((t) => (pcSemitone(pc) - pcSemitone(t) + 12) % 12 === 1);
     if (clashesWith && !['altered', 'half-whole-diminished', 'whole-half-diminished', 'blues'].includes(scale)) {
-      avoid.push({ pc, reason: `a half step above the chord's ${pcName(clashesWith)}: use it in passing, don't hold it` });
+      avoid.push({ pc, reason: `está a un semitono del ${nota(clashesWith)} del acorde: usala de paso, no la sostengas` });
     }
   });
   return { root, scale, notes, chordTones: ct, tensions, avoid, reason };
@@ -349,8 +349,8 @@ export function scalesForChord(key: Key, c: Pick<ChordSymbol, 'root' | 'kind'>, 
     const i = majorScale.findIndex((p) => samePc(p, c.root));
     return i >= 0 ? (['ionian', 'dorian', 'phrygian', 'lydian', 'mixolydian', 'aeolian', 'locrian'] as ScaleId[])[i] : null;
   };
-  const r = pcName(c.root);
-  const parentName = key.mode === 'major' ? `${pcName(key.tonic)} major` : `${pcName(key.tonic)} natural minor`;
+  const r = nota(c.root);
+  const parentName = key.mode === 'major' ? `${nota(key.tonic)} mayor` : `${nota(key.tonic)} menor natural`;
   // Dominant function: a dominant 7th, or the plain major V of a minor key (raised from harmonic minor)
   const dominant7 = c.kind === '7' || c.kind === '9' || c.kind === '7sus4' || (key.mode === 'minor' && c.kind === '' && a.numeral === 'V');
 
@@ -358,13 +358,13 @@ export function scalesForChord(key: Key, c: Pick<ChordSymbol, 'root' | 'kind'>, 
     const m = modeFromKey();
     if (m && chordTones(c).every((t) => scaleNotes(c.root, m).some((p) => samePc(p, t)))) {
       const extra =
-        m === 'mixolydian' ? ` The ♭7 of ${r} Mixolydian (${pcName(scaleNotes(c.root, m)[6])}) is the 7th of the ${a.numeral}: same notes, now heard against ${r}.`
-        : m === 'dorian' ? ` Its natural 6th (${pcName(scaleNotes(c.root, m)[5])}) is what makes it Dorian rather than Aeolian.`
-        : m === 'lydian' ? ` Its ♯4 (${pcName(scaleNotes(c.root, m)[3])}) is the key's 7th: it avoids the clash a natural 4th would make with the chord's 3rd.`
-        : m === 'phrygian' ? ` Its ♭2 (${pcName(scaleNotes(c.root, m)[1])}) is a half step above the root: lean on chord tones.`
-        : m === 'locrian' ? ' Its ♭2 is better as a passing tone; many players use Locrian ♮2 here.'
+        m === 'mixolydian' ? ` La ♭7 de ${r} mixolidio (${nota(scaleNotes(c.root, m)[6])}) es la 7ª del ${a.numeral}: las mismas notas, ahora escuchadas sobre ${r}.`
+        : m === 'dorian' ? ` Su 6ª natural (${nota(scaleNotes(c.root, m)[5])}) es lo que lo hace dórico y no eólico.`
+        : m === 'lydian' ? ` Su ♯4 (${nota(scaleNotes(c.root, m)[3])}) es la 7ª de la tonalidad: evita el choque que haría una 4ª natural con la 3ª del acorde.`
+        : m === 'phrygian' ? ` Su ♭2 (${nota(scaleNotes(c.root, m)[1])}) está a un semitono de la fundamental: apoyate en las notas del acorde.`
+        : m === 'locrian' ? ' Su ♭2 queda mejor como nota de paso; muchos usan locrio ♮2 acá.'
         : '';
-      out.push(choice(c, m, `${chordName(c)} is ${a.numeral} in ${keyName}, so the key's own notes (${parentName}) work: from ${r} that is ${SCALES[m].name}.${extra}`));
+      out.push(choice(c, m, `${chordName(c)} es el ${a.numeral} en ${keyName}, así que sirven las notas de la tonalidad (${parentName}): desde ${r}, eso es ${SCALES[m].name.toLowerCase()}.${extra}`));
     }
   }
   if (dominant7) {
@@ -374,39 +374,39 @@ export function scalesForChord(key: Key, c: Pick<ChordSymbol, 'root' | 'kind'>, 
       (key.mode === 'minor' && samePc(tpc, key.tonic)) ||
       (a.numeral.startsWith('V7/') && /\/(ii|iii|vi)/.test(a.numeral));
     if (resolvesToMinor) {
-      out.push(choice(c, 'phrygian-dominant', `${chordName(c)} resolves to a minor chord (${pcName(tpc)}m). Its ♭9 (${pcName(scaleNotes(c.root, 'phrygian-dominant')[1])}) and ♭13 (${pcName(scaleNotes(c.root, 'phrygian-dominant')[5])}) are the 5th and 3rd of that minor chord, so they lead straight into it. It is ${pcName(tpc)} harmonic minor starting on ${r}.`));
+      out.push(choice(c, 'phrygian-dominant', `${chordName(c)} resuelve en un acorde menor (${chordName({ root: tpc, kind: 'm' })}). Su ♭9 (${nota(scaleNotes(c.root, 'phrygian-dominant')[1])}) y su ♭13 (${nota(scaleNotes(c.root, 'phrygian-dominant')[5])}) son la 5ª y la 3ª de ese acorde menor, así que llevan directo a él. Es ${nota(tpc)} menor armónica empezando en ${r}.`));
     }
     if (!resolvesToMinor && !out.some((o) => o.scale === 'mixolydian')) {
-      out.push(choice(c, 'mixolydian', `${chordName(c)} is a dominant seventh chord (${a.numeral}${a.note ? `, ${a.note}` : ''}). Mixolydian is the major scale with a ♭7, exactly the chord's 1–3–5–♭7 plus 9, 11, 13.`));
+      out.push(choice(c, 'mixolydian', `${chordName(c)} es un acorde de séptima de dominante (${a.numeral}${a.note ? `, ${a.note}` : ''}). Mixolidio es la escala mayor con ♭7: exactamente el 1–3–5–♭7 del acorde más 9, 11 y 13.`));
     }
     if (style === 'blues' || (key.mode === 'major' && samePc(c.root, key.tonic))) {
-      const blues = choice(c, 'blues', `Blues sound: the ${pcName(key.tonic)} blues scale, played over every chord of the blues without changing. Its ♭3 (${pcName(scaleNotes(key.tonic, 'blues')[1])}) rubs against the major 3rd of the I7: that friction is the style. Bend it up towards the 3rd.`, key.tonic);
+      const blues = choice(c, 'blues', `Sonido blues: la escala de blues de ${nota(key.tonic)}, tocada sobre todos los acordes del blues sin cambiar. Su ♭3 (${nota(scaleNotes(key.tonic, 'blues')[1])}) roza contra la 3ª mayor del I7: esa fricción es el estilo. Estirala hacia la 3ª.`, key.tonic);
       if (style === 'blues') out.unshift(blues);
       else out.push(blues);
     }
     if (style === 'jazz') {
-      out.push(choice(c, 'altered', `In jazz, a V7 that resolves can take every altered tension (♭9, ♯9, ♭5, ♭13). The altered scale is melodic minor a half step above ${r}; it sounds "out" and then resolves.`));
-      if (!samePc(tpc, key.tonic) && !resolvesToMinor) out.push(choice(c, 'lydian-dominant', `If the ${chordName(c)} doesn't resolve down a fifth (for example ♭VII7 or a tritone sub), the ♯11 of Lydian dominant avoids the clashing natural 11.`));
+      out.push(choice(c, 'altered', `En jazz, un V7 que resuelve admite todas las tensiones alteradas (♭9, ♯9, ♭5, ♭13). La escala alterada es la menor melódica un semitono arriba de ${r}; suena "afuera" y después resuelve.`));
+      if (!samePc(tpc, key.tonic) && !resolvesToMinor) out.push(choice(c, 'lydian-dominant', `Si el ${chordName(c)} no resuelve una quinta abajo (por ejemplo un ♭VII7 o un sustituto tritonal), el ♯11 del lidio dominante evita el choque de la 11 natural.`));
     }
   } else if (c.kind === 'm7b5') {
-    if (!out.length) out.push(choice(c, 'locrian', `${chordName(c)} (${a.numeral}) is the ii of a minor key: Locrian matches its ♭5 and ♭7.`));
+    if (!out.length) out.push(choice(c, 'locrian', `${chordName(c)} (${a.numeral}) es el ii de una tonalidad menor: el locrio coincide con su ♭5 y su ♭7.`));
   } else if (c.kind === 'dim7') {
-    out.push(choice(c, 'whole-half-diminished', `${chordName(c)} is symmetrical (minor 3rds all round). The whole–half diminished scale adds a note a whole step above each chord tone.`));
+    out.push(choice(c, 'whole-half-diminished', `${chordName(c)} es simétrico (todo terceras menores). La disminuida tono–semitono agrega una nota un tono arriba de cada nota del acorde.`));
   } else if (c.kind === 'dim' && !out.length) {
-    out.push(choice(c, 'locrian', `${chordName(c)} (${a.numeral}) works as a rootless dominant: treat it like the V7 a major third below.`));
+    out.push(choice(c, 'locrian', `${chordName(c)} (${a.numeral}) funciona como un dominante sin fundamental: tratalo como el V7 una tercera mayor abajo.`));
   }
   if (!out.length) {
     // Non-diatonic major/minor chords: borrowed or chromatic
     const minorish = ['m', 'm7', 'm6', 'm9'].includes(c.kind);
     const id: ScaleId = minorish ? (c.kind === 'm6' ? 'dorian' : 'dorian') : c.kind === 'mMaj7' ? 'melodic-minor' : c.kind === 'aug' ? 'whole-half-diminished' : ['maj7', 'maj9', '6', '', 'add9'].includes(c.kind) ? 'lydian' : 'ionian';
-    out.push(choice(c, id, `${chordName(c)} is outside ${keyName} (${a.numeral}${a.note ? `, ${a.note}` : ''}). ${SCALES[id].name} from ${r} fits all its chord tones; ${minorish ? 'Dorian keeps the minor colour without a dark ♭6.' : id === 'lydian' ? 'Lydian avoids the clashing natural 4th.' : ''} Change the notes you play exactly when the chord changes.`));
+    out.push(choice(c, id, `${chordName(c)} está fuera de ${keyName} (${a.numeral}${a.note ? `, ${a.note}` : ''}). ${SCALES[id].name} desde ${r} contiene todas sus notas; ${minorish ? 'el dórico mantiene el color menor sin la ♭6 oscura.' : id === 'lydian' ? 'el lidio evita el choque de la 4ª natural.' : ''} Cambiá las notas justo cuando cambia el acorde.`));
   }
   // Pentatonic: always available as a safe subset
   const minorChord = ['m', 'm7', 'm6', 'm9', 'mMaj7', 'm7b5', 'dim', 'dim7'].includes(c.kind);
   if (!minorChord && !['aug', 'dim', 'dim7'].includes(c.kind)) {
-    out.push(choice(c, 'major-pentatonic', `${r} major pentatonic: five notes, all of them chord tones or smooth tensions (9, 13). No half steps, so nothing clashes; a good first pass.`));
+    out.push(choice(c, 'major-pentatonic', `Pentatónica mayor de ${r}: cinco notas, todas del acorde o tensiones suaves (9, 13). Sin semitonos, así que nada choca: buena para una primera pasada.`));
   } else if (['m', 'm7', 'm9', 'm6'].includes(c.kind)) {
-    out.push(choice(c, 'minor-pentatonic', `${r} minor pentatonic: root, ♭3, 4, 5, ♭7. Every note is a chord tone or an 11th, so nothing clashes.`));
+    out.push(choice(c, 'minor-pentatonic', `Pentatónica menor de ${r}: fundamental, ♭3, 4, 5, ♭7. Cada nota es del acorde o una 11ª, así que nada choca.`));
   }
   // Deduplicate by scale and root
   return out.filter((o, i) => out.findIndex((x) => x.scale === o.scale && samePc(x.root, o.root)) === i);
@@ -431,55 +431,55 @@ export function suggestNext(key: Key, last: Pick<ChordSymbol, 'root' | 'kind'> |
     return c ? { numeral, symbol: chordName(c), reason } : null;
   };
   if (!last) {
-    return [s(major ? 'Imaj7' : 'i7', 'Start at home: the tonic sets the key before anything moves.'), s(major ? 'ii7' : 'iiø7', 'Start away from home (like many standards): the ear waits for the tonic.'), s(major ? 'IV' : 'iv', 'Start on the subdominant: an open, unresolved beginning.')].filter(Boolean) as ChordSuggestion[];
+    return [s(major ? 'Imaj7' : 'i7', 'Empezar en casa: la tónica establece la tonalidad antes de que algo se mueva.'), s(major ? 'ii7' : 'iiø7', 'Empezar lejos de casa (como muchos standards): el oído se queda esperando la tónica.'), s(major ? 'IV' : 'iv', 'Empezar en la subdominante: un comienzo abierto, sin resolver.')].filter(Boolean) as ChordSuggestion[];
   }
   const a = analyzeChord(key, last);
   const n = a.numeral.replace(/maj7|7|ø7|°7|°|6|9|sus4|sus2|\+|5/g, '');
   const out: (ChordSuggestion | null)[] = [];
   if (a.numeral.startsWith('V7/') || a.numeral.startsWith('V/')) {
     const target = a.numeral.split('/')[1];
-    out.push(s(target.includes('7') ? target : target + '7', `Resolve the secondary dominant down a fifth to ${target}, where it was pointing.`));
+    out.push(s(target.includes('7') ? target : target + '7', `Resolver el dominante secundario una quinta abajo, en ${target}, que es adonde apuntaba.`));
   }
   switch (n.toUpperCase()) {
     case 'I':
-      out.push(s(major ? 'vi7' : 'VI', 'Tonic substitute: shares two notes with the tonic, so it moves without leaving home.'));
-      out.push(s(major ? 'IV' : 'iv', 'Predominant: the first step away from home.'));
-      out.push(s(major ? 'ii7' : 'iiø7', 'Predominant with more pull towards V (the start of a ii–V).'));
-      out.push(s(major ? 'V7/ii' : 'V7/iv', 'Secondary dominant: borrows a leading tone to aim at the next chord.'));
+      out.push(s(major ? 'vi7' : 'VI', 'Sustituto de tónica: comparte dos notas con la tónica, así que se mueve sin irse de casa.'));
+      out.push(s(major ? 'IV' : 'iv', 'Predominante: el primer paso fuera de casa.'));
+      out.push(s(major ? 'ii7' : 'iiø7', 'Predominante con más tirón hacia el V (el comienzo de un ii–V).'));
+      out.push(s(major ? 'V7/ii' : 'V7/iv', 'Dominante secundario: toma prestada una sensible para apuntar al acorde siguiente.'));
       break;
     case 'II':
-      out.push(s('V7', 'ii → V: the root falls a fifth and the 7th of ii falls a half step to the 3rd of V. The strongest predominant–dominant move.'));
-      out.push(s('♭II7', 'Tritone substitute for V7: same 3rd and 7th swapped, bass slides by half step to the tonic.'));
+      out.push(s('V7', 'ii → V: la fundamental baja una quinta y la 7ª del ii baja un semitono a la 3ª del V. El movimiento predominante–dominante más fuerte.'));
+      out.push(s('♭II7', 'Sustituto tritonal del V7: la misma 3ª y 7ª intercambiadas; el bajo baja por semitono a la tónica.'));
       break;
     case 'IV':
-      out.push(s('V7', 'Predominant → dominant: the bass steps up to V.'));
-      out.push(s(major ? 'I' : 'i', 'Plagal motion ("amen"): softer than V–I.'));
-      out.push(s(major ? 'iv' : 'iv6', major ? 'Minor iv borrowed from the parallel minor: its ♭6 falls by a half step to the 5th of I. Bittersweet.' : 'Dorian iv6: the natural 6th brightens the minor subdominant.'));
-      out.push(s('ii7', 'Stay in predominant and approach V more strongly via ii.'));
+      out.push(s('V7', 'Predominante → dominante: el bajo sube por grado al V.'));
+      out.push(s(major ? 'I' : 'i', 'Movimiento plagal (el "amén"): más suave que V–I.'));
+      out.push(s(major ? 'iv' : 'iv6', major ? 'iv menor prestado del homónimo menor: su ♭6 baja un semitono a la 5ª del I. Agridulce.' : 'iv6 dórico: la 6ª natural ilumina la subdominante menor.'));
+      out.push(s('ii7', 'Quedarse en la predominante y llegar al V con más fuerza pasando por el ii.'));
       break;
     case 'V':
-      out.push(s(major ? 'I' : 'i', 'Authentic cadence: the leading tone rises to the tonic, the 7th falls to the 3rd.'));
-      out.push(s(major ? 'vi' : 'VI', 'Deceptive cadence: the bass steps up instead of falling to the tonic. Use it to extend a phrase.'));
+      out.push(s(major ? 'I' : 'i', 'Cadencia auténtica: la sensible sube a la tónica y la 7ª baja a la 3ª.'));
+      out.push(s(major ? 'vi' : 'VI', 'Cadencia rota: el bajo sube un grado en vez de caer a la tónica. Sirve para estirar una frase.'));
       break;
     case 'VI':
-      out.push(s(major ? 'ii7' : 'iiø7', 'Down a fifth to the predominant: a circle-of-fifths chain towards V.'));
-      out.push(s(major ? 'IV' : 'iv', 'Down a third: smooth, two common tones.'));
+      out.push(s(major ? 'ii7' : 'iiø7', 'Una quinta abajo, a la predominante: una cadena por círculo de quintas hacia el V.'));
+      out.push(s(major ? 'IV' : 'iv', 'Una tercera abajo: suave, con dos notas en común.'));
       break;
     case 'III':
-      out.push(s(major ? 'vi' : 'VI', 'Down a fifth: the start of a iii–vi–ii–V chain.'));
-      out.push(s(major ? 'IV' : 'iv', 'Up a step to the predominant.'));
+      out.push(s(major ? 'vi' : 'VI', 'Una quinta abajo: el comienzo de una cadena iii–vi–ii–V.'));
+      out.push(s(major ? 'IV' : 'iv', 'Un grado arriba, a la predominante.'));
       break;
     case '♭VII':
     case 'VII':
-      out.push(s(major ? 'I' : 'i', major ? 'Mixolydian / "backdoor" cadence: ♭VII → I resolves by step from below, rock and folk sound.' : 'Natural-minor cadence (VII → i): modal, without a leading tone.'));
-      out.push(s(major ? 'IV' : 'VI', 'Keep descending by fourths/steps (♭VII → IV → I is a classic rock turnaround).'));
+      out.push(s(major ? 'I' : 'i', major ? 'Cadencia mixolidia o "backdoor": ♭VII → I resuelve por grado desde abajo; sonido de rock y folk.' : 'Cadencia de menor natural (VII → i): modal, sin sensible.'));
+      out.push(s(major ? 'IV' : 'VI', 'Seguir bajando por cuartas o grados (♭VII → IV → I es un turnaround clásico del rock).'));
       break;
     case '♭VI':
-      out.push(s('♭VII', '♭VI → ♭VII → I: the "Aeolian" rise to the tonic, epic and modal.'));
-      out.push(s('V7', '♭VI → V: the bass falls a half step onto the dominant.'));
+      out.push(s('♭VII', '♭VI → ♭VII → I: la subida "eólica" a la tónica, épica y modal.'));
+      out.push(s('V7', '♭VI → V: el bajo cae un semitono sobre el dominante.'));
       break;
   }
-  if (!out.filter(Boolean).length) out.push(s(major ? 'I' : 'i', 'Back to the tonic.'), s('V7', 'Head for the dominant.'));
+  if (!out.filter(Boolean).length) out.push(s(major ? 'I' : 'i', 'Volver a la tónica.'), s('V7', 'Ir hacia el dominante.'));
   const seen = new Set<string>();
   return (out.filter(Boolean) as ChordSuggestion[]).filter((x) => !seen.has(x.symbol) && seen.add(x.symbol) && x.symbol !== chordName(last));
 }

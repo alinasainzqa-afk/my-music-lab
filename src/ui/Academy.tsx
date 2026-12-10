@@ -6,11 +6,11 @@ import { LearningRepository } from '../persistence/db';
 
 const STATUS_ORDER: Status[] = ['refresh', 'theory-only', 'developing', 'new', 'solid'];
 const STATUS_HELP: Record<Status, string> = {
-  solid: 'Strong, recent evidence.',
-  refresh: 'Strong once, but the evidence is old or thin. A quick check will tell.',
-  'theory-only': 'Known in theory; not yet shown by ear or on the instrument.',
-  developing: 'Some evidence, not yet consistent.',
-  new: 'No evidence yet.',
+  solid: 'Datos firmes y recientes.',
+  refresh: 'Estuvo firme, pero los datos son viejos o pocos. Un chequeo rápido lo aclara.',
+  'theory-only': 'Lo sabés en teoría; todavía no lo mostraste de oído ni en el instrumento.',
+  developing: 'Hay algunos datos, todavía no es constante.',
+  new: 'Todavía no hay datos.',
 };
 
 export function Academy({ learning, onPractice, refreshKey }: { learning: LearningRepository; onPractice: (d: DrillKind) => void; refreshKey: number }) {
@@ -40,9 +40,9 @@ export function Academy({ learning, onPractice, refreshKey }: { learning: Learni
   return (
     <>
       <div className="toolbar">
-        <span className="title">Academy</span>
+        <span className="title">Academia</span>
         <div className="row" style={{ gap: 4 }}>
-          <button className={`btn sm ${filter === 'all' ? 'on' : ''}`} onClick={() => setFilter('all')}>All ({states.length})</button>
+          <button className={`btn sm ${filter === 'all' ? 'on' : ''}`} onClick={() => setFilter('all')}>Todos ({states.length})</button>
           {STATUS_ORDER.map((s) => (
             <button key={s} className={`btn sm ${filter === s ? 'on' : ''}`} onClick={() => setFilter(s)} title={STATUS_HELP[s]}>
               {STATUS_LABEL[s]} ({counts[s]})
@@ -51,21 +51,21 @@ export function Academy({ learning, onPractice, refreshKey }: { learning: Learni
         </div>
       </div>
       <div className="academy">
-        <section className="recs" aria-label="Recommended now">
-          <div className="explain-title">Recommended now</div>
-          {recs.length === 0 ? <p className="muted">Nothing pressing. Pick anything below.</p> : (
+        <section className="recs" aria-label="Recomendado ahora">
+          <div className="explain-title">Recomendado ahora</div>
+          {recs.length === 0 ? <p className="muted">Nada urgente. Elegí cualquier cosa de abajo.</p> : (
             <div className="rec-grid">
               {recs.map((r) => (
                 <div key={r.concept.id} className="rec">
                   <div className="rec-name">{recommendationTitle(r)}</div>
                   <p>{r.reason}</p>
-                  {r.drill && <button className="btn primary sm" onClick={() => onPractice(r.drill!)}>Practice: {drillInfo(r.drill).name}</button>}
+                  {r.drill && <button className="btn primary sm" onClick={() => onPractice(r.drill!)}>Practicar: {drillInfo(r.drill).name}</button>}
                 </div>
               ))}
             </div>
           )}
           <p className="muted" style={{ margin: '8px 0 0' }}>
-            Recommendations come only from evidence: your answers in the drills, lessons you marked as read, practice you logged, and the self-assessment in your Profile. Levels are shown in words on purpose: a percentage would suggest more precision than a few dozen answers can give.
+            Las recomendaciones salen solo de datos: tus respuestas en las prácticas, las lecciones que marcaste como leídas, la práctica que registraste y tu autoevaluación en el Perfil. Los niveles se muestran en palabras a propósito: un porcentaje sugeriría más precisión de la que dan unas pocas decenas de respuestas.
           </p>
         </section>
 
@@ -100,13 +100,13 @@ function ConceptRow({ s, now, open, onToggle, onPractice, onEvidence }: {
           <span className="muted">{c.summary}</span>
         </div>
         <div className="dims">
-          {shown.length === 0 ? <span className="muted">no evidence yet</span> : shown.map((d) => (
-            <span key={d} className="dim" title={`${s.dims[d].count} piece(s) of evidence, last ${ago(s.dims[d].lastAt!, now)}${s.dims[d].selfReportedOnly ? ' (self-reported)' : ''}`}>
+          {shown.length === 0 ? <span className="muted">todavía sin datos</span> : shown.map((d) => (
+            <span key={d} className="dim" title={`${s.dims[d].count} dato(s), el último ${ago(s.dims[d].lastAt!, now)}${s.dims[d].selfReportedOnly ? ' (autoinformado)' : ''}`}>
               {DIMENSION_LABEL[d]}: <b>{levelWord(s.dims[d])}</b>
             </span>
           ))}
         </div>
-        {c.drills.length > 0 && <button className="btn sm" onClick={(e) => { e.stopPropagation(); onPractice(c.drills[0]); }}>Practice</button>}
+        {c.drills.length > 0 && <button className="btn sm" onClick={(e) => { e.stopPropagation(); onPractice(c.drills[0]); }}>Practicar</button>}
       </div>
       {open && <ConceptDetail c={c} s={s} now={now} onEvidence={onEvidence} />}
     </div>
@@ -122,9 +122,9 @@ function ConceptDetail({ c, s, now, onEvidence }: { c: Concept; s: ConceptState;
       <div className="lesson">
         {c.lesson.map((p, i) => <p key={i}>{p}</p>)}
         <button className="btn sm" disabled={!!readToday} onClick={() => onEvidence({ conceptId: c.id, dimension: 'familiarity', score: 1, weight: WEIGHT.lesson, at: Date.now(), source: 'lesson' })}>
-          {readToday ? 'Marked as read today' : 'Mark lesson as read'}
+          {readToday ? 'Marcada como leída hoy' : 'Marcar la lección como leída'}
         </button>
-        <span className="muted" style={{ marginLeft: 8 }}>Reading moves only familiarity, not the other dimensions.</span>
+        <span className="muted" style={{ marginLeft: 8 }}>Leer solo mueve la familiaridad, no las otras dimensiones.</span>
       </div>
       <div className="evidence-table">
         {DIMENSIONS.map((d) => {
@@ -133,24 +133,24 @@ function ConceptDetail({ c, s, now, onEvidence }: { c: Concept; s: ConceptState;
             <div key={d} className="ev-row">
               <span>{DIMENSION_LABEL[d]}</span>
               <b>{levelWord(x)}</b>
-              <span className="muted">{x.count ? `${x.count} item(s) · last ${ago(x.lastAt!, now)}${x.selfReportedOnly ? ' · self-reported' : ''}` : '—'}</span>
+              <span className="muted">{x.count ? `${x.count} dato(s) · el último ${ago(x.lastAt!, now)}${x.selfReportedOnly ? ' · autoinformado' : ''}` : '—'}</span>
             </div>
           );
         })}
       </div>
       {c.selfLog && (
         <div className="practice-log">
-          <div className="explain-title">Log practice</div>
+          <div className="explain-title">Registrar práctica</div>
           <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
             <select className="input" value={dim} onChange={(e) => setDim(e.target.value as Dimension)} style={{ width: 140 }}>
               {c.selfLog.map((d) => <option key={d} value={d}>{DIMENSION_LABEL[d]}</option>)}
             </select>
-            <input className="input" placeholder="What you did (optional)" value={note} onChange={(e) => setNote(e.target.value)} style={{ flex: 1, minWidth: 160 }} />
-            {([['Went well', 0.9], ['OK', 0.65], ['Struggled', 0.35]] as const).map(([label, score]) => (
+            <input className="input" placeholder="Qué hiciste (opcional)" value={note} onChange={(e) => setNote(e.target.value)} style={{ flex: 1, minWidth: 160 }} />
+            {([['Salió bien', 0.9], ['Más o menos', 0.65], ['Me costó', 0.35]] as const).map(([label, score]) => (
               <button key={label} className="btn sm" onClick={() => { onEvidence({ conceptId: c.id, dimension: dim, score, weight: WEIGHT['practice-log'], at: Date.now(), source: 'practice-log', note }); setNote(''); }}>{label}</button>
             ))}
           </div>
-          <span className="muted">The app can't hear this yet, so it is recorded as self-reported and weighs less than a drill result.</span>
+          <span className="muted">La app todavía no puede escuchar esto, así que se registra como autoinformado y pesa menos que el resultado de una práctica.</span>
         </div>
       )}
     </div>

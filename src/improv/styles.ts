@@ -60,35 +60,35 @@ const SWING_OFF = (2 * PPQ) / 3;
 export const STYLES: Record<StyleId, StyleDef> = {
   'blues-shuffle': {
     id: 'blues-shuffle', name: 'Blues shuffle', feel: 'shuffle', tempo: { default: 92, min: 60, max: 150 },
-    compPatch: 'drive', compName: 'Guitar (boogie)', key: { tonic: pc('A'), mode: 'major' }, scaleStyle: 'blues',
+    compPatch: 'drive', compName: 'Guitarra (boogie)', key: { tonic: pc('A'), mode: 'major' }, scaleStyle: 'blues',
     progression: [['I7', 4], ['IV7', 4], ['I7', 8], ['IV7', 8], ['I7', 8], ['V7', 4], ['IV7', 4], ['I7', 4], ['V7', 4]],
     explanation: [
-      '12-bar blues with a quick change (IV in bar 2) and a turnaround (V in bar 12).',
-      'Shuffle: every beat is split as a triplet with the middle note left out, so off-beats land late (long–short).',
-      'Bass walks 1–3–5–6 up the chord, then ♭7–6–5–3 back down when the chord lasts two bars.',
-      'Guitar plays the boogie figure: root with 5th, then root with 6th, on the shuffle eighths.',
-      'Drums: kick on 1 and 3, snare on 2 and 4, hi-hat on the shuffle.',
+      'Blues de 12 compases con quick change (IV en el compás 2) y turnaround (V en el compás 12).',
+      'Shuffle: cada tiempo se divide en tresillo sin la nota del medio, así que los contratiempos caen tarde (largo–corto).',
+      'El bajo camina 1–3–5–6 subiendo por el acorde y después ♭7–6–5–3 bajando, cuando el acorde dura dos compases.',
+      'La guitarra hace la figura de boogie: fundamental con 5ª y después fundamental con 6ª, en las corcheas del shuffle.',
+      'Batería: bombo en 1 y 3, redoblante en 2 y 4, hi-hat en el shuffle.',
     ],
   },
   bossa: {
     id: 'bossa', name: 'Bossa nova', feel: 'straight', tempo: { default: 132, min: 100, max: 170 },
-    compPatch: 'plucked', compName: 'Nylon guitar', key: { tonic: pc('D'), mode: 'major' },
+    compPatch: 'plucked', compName: 'Guitarra criolla', key: { tonic: pc('D'), mode: 'major' },
     progression: [['Imaj7', 8], ['V7/V', 8], ['ii7', 4], ['V7', 4], ['Imaj7', 8]],
     explanation: [
-      'Straight eighths, felt in two. Played lightly.',
-      'Bass: root on 1 (dotted quarter), then the 5th on the "and" of 2, held through beat 3.',
-      'Cross-stick on the bossa clave over two bars (1, &2, 4 | 2, &3); closed hi-hat in eighths; kick follows the bass.',
-      'Guitar comps four-note voicings (3rd and 7th always, plus the 9th on seventh chords) on syncopated off-beats.',
+      'Corcheas parejas, sentidas en dos. Se toca liviano.',
+      'Bajo: fundamental en el 1 (negra con puntillo) y después la 5ª en el "y" del 2, sostenida hasta el 3.',
+      'Cross-stick en la clave de bossa a lo largo de dos compases (1, y2, 4 | 2, y3); hi-hat cerrado en corcheas; el bombo sigue al bajo.',
+      'La guitarra acompaña con voicings de cuatro notas (siempre 3ª y 7ª, más la 9ª en los acordes de séptima) en contratiempos sincopados.',
     ],
   },
   grunge: {
     id: 'grunge', name: 'Grunge', feel: 'straight', tempo: { default: 118, min: 80, max: 160 },
-    compPatch: 'drive', compName: 'Distorted guitar', key: { tonic: pc('E'), mode: 'minor' }, scaleStyle: 'grunge',
+    compPatch: 'drive', compName: 'Guitarra distorsionada', key: { tonic: pc('E'), mode: 'minor' }, scaleStyle: 'grunge',
     progression: [['i5', 4], ['III5', 4], ['iv5', 4], ['VI5', 4]],
     explanation: [
-      'Straight, heavy eighths. Power chords (root, 5th, octave) have no 3rd, so the key colour comes from the riff and the melody: minor pentatonic and Aeolian both work.',
-      'Bass doubles the guitar roots in eighths.',
-      'Drums: kick on 1 and the "and" of 2 and 3, snare on 2 and 4, open hi-hat in eighths, crash at the top of the loop.',
+      'Corcheas parejas y pesadas. Los power chords (fundamental, 5ª, octava) no tienen 3ª, así que el color lo dan el riff y la melodía: sirven la pentatónica menor y el eólico.',
+      'El bajo dobla las fundamentales de la guitarra en corcheas.',
+      'Batería: bombo en el 1, en el "y" del 2 y en el 3; redoblante en 2 y 4; hi-hat abierto en corcheas; crash al empezar cada vuelta.',
     ],
   },
   'jazz-swing': {
@@ -96,32 +96,32 @@ export const STYLES: Record<StyleId, StyleDef> = {
     compPatch: 'keys', compName: 'Piano (rootless)', key: { tonic: pc('F'), mode: 'major' }, scaleStyle: 'jazz',
     progression: [['ii7', 4], ['V7', 4], ['Imaj7', 8], ['ii7', 4], ['V7', 4], ['iii7', 4], ['V7/ii', 4]],
     explanation: [
-      'Swing eighths (2:1). ii–V–I in the tonic, then iii–VI7 leading back to ii.',
-      'Walking bass in quarters: root on beat 1, chord tones on the way, and a chromatic approach (a half step above or below) into the next root.',
-      'Ride cymbal "ding, ding-a, ding, ding-a", hi-hat (foot) on 2 and 4, kick very soft on every beat (feathering).',
-      'Piano plays rootless voicings (3rd, 7th, 9th or 13th) on the Charleston rhythm: beat 1 and the "and" of 2.',
+      'Corcheas swing (2:1). ii–V–I en la tónica y después iii–VI7 que vuelve al ii.',
+      'Walking bass en negras: fundamental en el 1, notas del acorde en el camino y una aproximación cromática (un semitono arriba o abajo) a la fundamental siguiente.',
+      'Ride "ding, ding-a, ding, ding-a", hi-hat de pie en 2 y 4, bombo muy suave en cada tiempo (feathering).',
+      'El piano toca voicings sin fundamental (3ª, 7ª, 9ª o 13ª) con el ritmo Charleston: en el 1 y en el "y" del 2.',
     ],
   },
   son: {
-    id: 'son', name: 'Son (Cuban)', feel: 'straight', tempo: { default: 100, min: 80, max: 130 },
+    id: 'son', name: 'Son cubano', feel: 'straight', tempo: { default: 100, min: 80, max: 130 },
     compPatch: 'keys', compName: 'Piano (montuno)', key: { tonic: pc('C'), mode: 'major' },
     progression: [['I', 4], ['IV', 4], ['V7', 4], ['IV', 4]],
     explanation: [
-      'Son clave 3–2 over two bars: 1, &2, 4 | 2, 3. Everything else lines up with it.',
-      'Bass tumbao: nothing on beat 1. It plays the 5th on the "and" of 2, and on beat 4 the root of the next chord (anticipation), held across the barline.',
-      'Congas: open tones on 4 and "and" of 4 (the tumbao). Cowbell on every beat.',
-      'Piano plays a simplified montuno: a syncopated broken-chord figure in eighths, repeating every two bars.',
+      'Clave de son 3–2 en dos compases: 1, y2, 4 | 2, 3. Todo lo demás se ordena con ella.',
+      'Tumbao del bajo: nada en el 1. Toca la 5ª en el "y" del 2 y, en el 4, la fundamental del acorde siguiente (anticipación), ligada sobre la barra.',
+      'Congas: tonos abiertos en el 4 y el "y" del 4 (el tumbao). Cencerro en cada tiempo.',
+      'El piano toca un montuno simplificado: una figura de acorde quebrado en corcheas, sincopada, que se repite cada dos compases.',
     ],
   },
   cumbia: {
     id: 'cumbia', name: 'Cumbia', feel: 'straight', tempo: { default: 92, min: 75, max: 115 },
-    compPatch: 'plucked', compName: 'Guitar (off-beats)', key: { tonic: pc('A'), mode: 'minor' },
+    compPatch: 'plucked', compName: 'Guitarra (contratiempos)', key: { tonic: pc('A'), mode: 'minor' },
     progression: [['i', 8], ['VII', 8], ['III', 8], ['V7', 8]],
     explanation: [
-      'Written here in 4/4 (two bars of the usual 2/4). Straight eighths, steady.',
-      'Bass: root on beat 1, the 5th on the "and" of 2 as a pickup, and on beat 3.',
-      'Güiro "chk-chiki" on every beat (an eighth and two sixteenths). The low drum and the guitar mark the off-beats.',
-      'Kick on 1 and 3.',
+      'Escrita acá en 4/4 (dos compases del 2/4 habitual). Corcheas parejas, firmes.',
+      'Bajo: fundamental en el 1, la 5ª en el "y" del 2 como anacrusa, y en el 3.',
+      'Güiro "chk-chiki" en cada tiempo (una corchea y dos semicorcheas). El tambor grave y la guitarra marcan los contratiempos.',
+      'Bombo en 1 y 3.',
     ],
   },
 };
@@ -216,7 +216,7 @@ function spans(p: Progression): { spans: Span[]; total: number } {
   const out: Span[] = [];
   p.chords.forEach((c, index) => {
     const chord = parseChord(c.symbol);
-    if (!chord) throw new Error(`Not a chord: ${c.symbol}`);
+    if (!chord) throw new Error(`No es un acorde: ${c.symbol}`);
     const len = Math.max(1, Math.round(c.beats)) * Q;
     out.push({ chord, index, start: t, end: t + len });
     t += len;

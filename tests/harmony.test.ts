@@ -59,8 +59,8 @@ describe('Roman numerals', () => {
     expect(analyzeChord(C, chord('E7')).numeral).toBe('V7/vi');
     expect(analyzeChord(C, chord('Bb'))).toMatchObject({ numeral: '♭VII', diatonic: false });
     expect(analyzeChord(C, chord('C7'))).toMatchObject({ numeral: 'I7' });
-    expect(analyzeChord(C, chord('C7')).note).toMatch(/blues I7/);
-    expect(analyzeChord(C, chord('Fm')).note).toMatch(/borrowed from C minor/);
+    expect(analyzeChord(C, chord('C7')).note).toMatch(/el I7 del blues/);
+    expect(analyzeChord(C, chord('Fm')).note).toMatch(/prestado de Do menor/);
     const Am = k('A', 'minor');
     expect(analyzeChord(Am, chord('E7'))).toMatchObject({ numeral: 'V7', diatonic: true });
     expect(analyzeChord(Am, chord('G#dim')).numeral).toBe('vii°');
@@ -103,7 +103,7 @@ describe('chord–scale choices', () => {
     const C = k('C');
     expect(first(C, 'Dm7').scale).toBe('dorian');
     expect(first(C, 'G7').scale).toBe('mixolydian');
-    expect(first(C, 'G7').reason).toMatch(/♭7 of G Mixolydian \(F\) is the 7th of the V7/);
+    expect(first(C, 'G7').reason).toMatch(/♭7 de Sol mixolidio \(Fa\) es la 7ª del V7/);
     expect(first(C, 'Fmaj7').scale).toBe('lydian');
     expect(first(C, 'Bm7b5').scale).toBe('locrian');
     // same notes as the key: inside playing
@@ -141,7 +141,7 @@ describe('next-chord suggestions', () => {
     const C = k('C');
     const afterII = suggestNext(C, chord('Dm7'));
     expect(afterII[0]).toMatchObject({ symbol: 'G7' });
-    expect(afterII[0].reason).toMatch(/7th of ii falls a half step to the 3rd of V/);
+    expect(afterII[0].reason).toMatch(/la 7ª del ii baja un semitono a la 3ª del V/);
     const afterV = suggestNext(C, chord('G7')).map((s) => s.symbol);
     expect(afterV).toEqual(expect.arrayContaining(['C', 'Am']));
     expect(suggestNext(C, chord('D7'))[0].symbol).toBe('G7');

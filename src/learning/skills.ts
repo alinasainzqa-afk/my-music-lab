@@ -45,11 +45,11 @@ export interface DimensionState {
 
 export type Status = 'new' | 'theory-only' | 'refresh' | 'developing' | 'solid';
 export const STATUS_LABEL: Record<Status, string> = {
-  new: 'New',
-  'theory-only': 'Theory only',
-  refresh: 'To refresh',
-  developing: 'Developing',
-  solid: 'Solid',
+  new: 'Nuevo',
+  'theory-only': 'Solo teoría',
+  refresh: 'Para repasar',
+  developing: 'En desarrollo',
+  solid: 'Sólido',
 };
 
 export interface ConceptState {
@@ -100,18 +100,18 @@ export function conceptStates(evidence: Evidence[], now: number): ConceptState[]
 
 /** Words for a level; null when there is no evidence. */
 export function levelWord(d: DimensionState): string {
-  if (d.level === null) return 'no evidence';
-  const w = d.level >= 0.75 ? 'strong' : d.level >= 0.5 ? 'fair' : 'weak';
-  return d.confidence < 0.25 ? `${w} (dated)` : w;
+  if (d.level === null) return 'sin datos';
+  const w = d.level >= 0.75 ? 'firme' : d.level >= 0.5 ? 'aceptable' : 'flojo';
+  return d.confidence < 0.25 ? `${w} (dato viejo)` : w;
 }
 
 export function ago(at: number, now: number): string {
   const days = Math.floor((now - at) / DAY);
-  if (days < 1) return 'today';
-  if (days < 2) return 'yesterday';
-  if (days < 45) return `${days} days ago`;
-  if (days < 540) return `${Math.round(days / 30)} months ago`;
-  return `${Math.round(days / 365)} years ago`;
+  if (days < 1) return 'hoy';
+  if (days < 2) return 'ayer';
+  if (days < 45) return `hace ${days} días`;
+  if (days < 540) return `hace ${Math.round(days / 30)} meses`;
+  return `hace ${Math.round(days / 365)} años`;
 }
 
 // ---------------------------------------------------------------- Recommendations
@@ -140,22 +140,22 @@ export function recommendations(evidence: Evidence[], now: number, max = 4): Rec
     const recent = recentExercise(evidence, c.id);
     const wrong = recent.filter((e) => e.score < 1).length;
     if (recent.length >= 6 && wrong / recent.length > 0.35) {
-      out.push({ concept: c, drill, priority: 1, reason: `${wrong} of your last ${recent.length} answers here were off. Worth another short round while it's fresh.` });
+      out.push({ concept: c, drill, priority: 1, reason: `${wrong} de tus últimas ${recent.length} respuestas acá estuvieron mal. Vale la pena otra vuelta corta mientras está fresco.` });
       continue;
     }
     if (!drill) continue;
     if (s.status === 'refresh') {
       const last = Math.max(...Object.values(s.dims).map((d) => d.lastAt ?? 0));
       const self = Object.values(s.dims).every((d) => d.level === null || d.selfReportedOnly);
-      out.push({ concept: c, drill, priority: 2, reason: `${self ? 'You reported this as known' : 'You showed this well'}, but the last evidence is from ${ago(last, now)}. A quick check will tell whether it's still there.` });
+      out.push({ concept: c, drill, priority: 2, reason: `${self ? 'Dijiste que esto lo sabías' : 'Esto lo mostraste bien'}, pero el último dato es de ${ago(last, now)}. Un chequeo rápido te dice si sigue ahí.` });
     } else if (s.status === 'theory-only') {
-      out.push({ concept: c, drill, priority: 3, reason: 'You know the theory; recognising it by ear is the missing piece.' });
+      out.push({ concept: c, drill, priority: 3, reason: 'La teoría la sabés; lo que falta es reconocerlo de oído.' });
     } else if (s.status === 'new' || s.status === 'developing') {
       const ready = (c.requires ?? []).every((r) => byId.get(r)?.status === 'solid');
       if (ready && (c.requires?.length ?? 0) > 0)
-        out.push({ concept: c, drill, priority: 4, reason: `Next step: it builds on ${c.requires!.map((r) => conceptById(r)!.name.toLowerCase()).join(' and ')}, which you have shown is solid.` });
+        out.push({ concept: c, drill, priority: 4, reason: `Próximo paso: se apoya en ${c.requires!.map((r) => conceptById(r)!.name.toLowerCase()).join(' y ')}, que ya mostraste que tenés sólido.` });
       else if (s.status === 'developing' && recent.length)
-        out.push({ concept: c, drill, priority: 5, reason: 'In progress: keep going until it is consistently right.' });
+        out.push({ concept: c, drill, priority: 5, reason: 'En curso: seguí hasta que salga bien de forma constante.' });
     }
   }
   // One card per drill and reason kind: "seconds, thirds and sixths" rather than three identical cards.
@@ -172,10 +172,10 @@ export function recommendations(evidence: Evidence[], now: number, max = 4): Rec
 export function recommendationTitle(r: Recommendation): string {
   if (!r.also.length) return r.concept.name;
   const names = [r.concept, ...r.also].map((c, i) => {
-    const n = c.name.replace(/ \(.*\)$/, ''); // "Thirds (m3, M3)" → "Thirds"
+    const n = c.name.replace(/ \(.*\)$/, ''); // "Terceras (3m, 3M)" → "Terceras"
     return i ? n[0].toLowerCase() + n.slice(1) : n;
   });
-  return `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+  return `${names.slice(0, -1).join(', ')} y ${names.at(-1)}`;
 }
 
 // ---------------------------------------------------------------- Seed from the brief
@@ -194,17 +194,17 @@ export interface SeedItem {
  * Everything is editable in the Profile.
  */
 export const BRIEF_SEED: SeedItem[] = [
-  { conceptId: 'read.treble', dimension: 'execution', score: 0.9, note: 'Reads treble clef fluently' },
-  { conceptId: 'inst.violin', dimension: 'execution', score: 0.85, note: 'About 8 years of violin' },
-  { conceptId: 'inst.violin', dimension: 'application', score: 0.8, note: 'Ensembles and orchestras' },
-  { conceptId: 'inst.guitar', dimension: 'execution', score: 0.7, note: 'Plays guitar' },
-  { conceptId: 'th.keys', dimension: 'theory', score: 0.85, note: 'Solid basic harmony' },
-  { conceptId: 'ch.triads', dimension: 'theory', score: 0.8, note: 'Solid basic harmony' },
-  { conceptId: 'h.progressions', dimension: 'theory', score: 0.7, note: 'Solid basic harmony' },
-  { conceptId: 'h.cadences', dimension: 'theory', score: 0.7, note: 'Solid basic harmony' },
-  ...['int.seconds', 'int.thirds', 'int.perfect', 'int.sixths'].map((conceptId) => ({ conceptId, dimension: 'recognition' as Dimension, score: 0.75, note: 'Good relative ear (a general statement: every interval group starts the same until you train it)' })),
-  { conceptId: 'h.scale-degrees', dimension: 'recognition', score: 0.7, note: 'Good relative ear' },
-  { conceptId: 'ch.triads', dimension: 'recognition', score: 0.75, note: 'Good relative ear' },
+  { conceptId: 'read.treble', dimension: 'execution', score: 0.9, note: 'Lee clave de Sol con fluidez' },
+  { conceptId: 'inst.violin', dimension: 'execution', score: 0.85, note: 'Unos 8 años de violín' },
+  { conceptId: 'inst.violin', dimension: 'application', score: 0.8, note: 'Ensambles y orquestas' },
+  { conceptId: 'inst.guitar', dimension: 'execution', score: 0.7, note: 'Toca la guitarra' },
+  { conceptId: 'th.keys', dimension: 'theory', score: 0.85, note: 'Armonía básica sólida' },
+  { conceptId: 'ch.triads', dimension: 'theory', score: 0.8, note: 'Armonía básica sólida' },
+  { conceptId: 'h.progressions', dimension: 'theory', score: 0.7, note: 'Armonía básica sólida' },
+  { conceptId: 'h.cadences', dimension: 'theory', score: 0.7, note: 'Armonía básica sólida' },
+  ...['int.seconds', 'int.thirds', 'int.perfect', 'int.sixths'].map((conceptId) => ({ conceptId, dimension: 'recognition' as Dimension, score: 0.75, note: 'Buen oído relativo (dato general: todos los grupos de intervalos arrancan igual hasta que los entrenás)' })),
+  { conceptId: 'h.scale-degrees', dimension: 'recognition', score: 0.7, note: 'Buen oído relativo' },
+  { conceptId: 'ch.triads', dimension: 'recognition', score: 0.75, note: 'Buen oído relativo' },
 ];
 
 export function seedEvidence(now: number, newId: () => string, yearsAgo = 3): Evidence[] {

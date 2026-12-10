@@ -36,7 +36,7 @@ import { EditFn, EditorState } from './editorState';
 
 function selectedCursor(s: Score, st: EditorState): Cursor {
   const c = st.selection ? findEventCursor(s, st.selection) : null;
-  if (!c) throw new EditError('Select a note first (click it, or enter one)');
+  if (!c) throw new EditError('Primero seleccioná una nota (hacé clic en ella o escribí una)');
   return c;
 }
 
@@ -59,7 +59,7 @@ function enter(pitches: Pitch[] | null): EditFn {
       return { score: r.score, cursor: r.cursor, selection: written.id, source: 'entry' };
     }
     const r = writeSpanning(s, st.cursor, pitches, len);
-    return { score: r.score, cursor: r.cursor, selection: r.firstId, source: 'entry', message: pitches ? 'Split at the barline and tied' : 'Rest split at the barline' };
+    return { score: r.score, cursor: r.cursor, selection: r.firstId, source: 'entry', message: pitches ? 'Dividida en la barra de compás y ligada' : 'Silencio dividido en la barra de compás' };
   };
 }
 
@@ -81,7 +81,7 @@ export function addLetterToChord(step: Step): EditFn {
   return (s, st) => {
     const c = selectedCursor(s, st);
     const e = getEvent(s, c);
-    if (e?.kind !== 'note') throw new EditError('Select a note to build a chord on');
+    if (e?.kind !== 'note') throw new EditError('Seleccioná una nota para armar un acorde sobre ella');
     const top = e.pitches.at(-1)!;
     let p: Pitch = { step, alter: keyAlter(step, s.keyFifths), octave: top.octave };
     while (diatonicIndex(p) <= diatonicIndex(top)) p = { ...p, octave: p.octave + 1 };
@@ -104,10 +104,10 @@ export function enterRest(): EditFn {
 export function chordSymbol(text: string): EditFn {
   return (s, st) => {
     const off = cursorOffset(s, st.cursor);
-    if (!text.trim()) return { score: setChordAt(s, st.cursor.measureIndex, off, null), message: 'Chord symbol removed' };
+    if (!text.trim()) return { score: setChordAt(s, st.cursor.measureIndex, off, null), message: 'Cifrado quitado' };
     const c = parseChord(text);
-    if (!c) throw new EditError(`"${text}" is not a chord symbol I understand (try C, Am7, F#m7b5, Bb/D, G7sus4, Cmaj7, E°7)`);
-    return { score: setChordAt(s, st.cursor.measureIndex, off, c), message: `${chordName(c)} at m.${st.cursor.measureIndex + 1}` };
+    if (!c) throw new EditError(`"${text}" no es un cifrado que entienda (probá C, Am7, F#m7b5, Bb/D, G7sus4, Cmaj7, E°7)`);
+    return { score: setChordAt(s, st.cursor.measureIndex, off, c), message: `${chordName(c)} en el c.${st.cursor.measureIndex + 1}` };
   };
 }
 
@@ -188,7 +188,7 @@ export function cursorLabel(s: Score, c: Cursor): string {
   let t = 0;
   for (let i = 0; i < c.eventIndex; i++) t += m.events[i].kind === 'rest' && (m.events[i] as { measureRest?: boolean }).measureRest ? 0 : ticks(m.events[i].duration);
   const beat = 1 + t / ((960 * 4) / s.timeSig.beatType);
-  return `${p.name} · m.${c.measureIndex + 1} · beat ${Number.isInteger(beat) ? beat : beat.toFixed(2)}`;
+  return `${p.name} · c.${c.measureIndex + 1} · tiempo ${Number.isInteger(beat) ? beat : beat.toFixed(2)}`;
 }
 
 export function instrumentName(id: string) {

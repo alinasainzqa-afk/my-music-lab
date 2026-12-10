@@ -3,6 +3,7 @@
  * adaptive level logic. Pure and seedable (tests use a fixed seed); audio is described as cues
  * (MIDI notes with start times in seconds) and played by the engine.
  */
+import { notaOct, nota } from '../domain/chords';
 import { fromMidi, pitchName } from '../domain/pitch';
 import type { Dimension } from './concepts';
 import type { Evidence } from './skills';
@@ -110,9 +111,12 @@ function pickKey(rng: Rng, lo: number, hi: number): { fifths: number; tonic: num
   return { fifths, tonic };
 }
 
-const name = (midi: number, fifths = 0) => pitchName(fromMidi(midi, fifths));
+const name = (midi: number, fifths = 0) => notaOct(fromMidi(midi, fifths));
 /** "a major 3rd", "an octave" */
-const an = (w: string) => `${/^[aeiou]/i.test(w) ? 'an' : 'a'} ${w}`;
+/** Indefinite article for an interval name ("una tercera", "un tritono") */
+const an = (w: string) => `${w === 'tritono' ? 'un' : 'una'} ${w}`;
+/** Spanish interval abbreviations (2m, 3M, 4J…) for the internal ids */
+export const INTERVAL_ABBR: Record<string, string> = { m2: '2m', M2: '2M', m3: '3m', M3: '3M', P4: '4J', TT: 'TT', P5: '5J', m6: '6m', M6: '6M', m7: '7m', M7: '7M', P8: '8J' };
 
 /** I – IV – V7 – I in close position around the tonic. */
 function cadence(tonic: number, start = 0, step = 0.65): Cue[] {
@@ -128,18 +132,18 @@ function cadence(tonic: number, start = 0, step = 0.65): Cue[] {
 // ---------------------------------------------------------------- Intervals
 
 export const INTERVAL_DEFS: { id: string; semis: number; name: string; concept: string; hint: string }[] = [
-  { id: 'm2', semis: 1, name: 'minor 2nd', concept: 'int.seconds', hint: 'the tightest step: a leading tone into the tonic' },
-  { id: 'M2', semis: 2, name: 'major 2nd', concept: 'int.seconds', hint: 'a plain scale step' },
-  { id: 'm3', semis: 3, name: 'minor 3rd', concept: 'int.thirds', hint: 'the bottom of a minor chord: darker' },
-  { id: 'M3', semis: 4, name: 'major 3rd', concept: 'int.thirds', hint: 'the bottom of a major chord: bright (guitar G–B strings)' },
-  { id: 'P4', semis: 5, name: 'perfect 4th', concept: 'int.perfect', hint: 'open and a little suspended; guitar strings E–A' },
-  { id: 'TT', semis: 6, name: 'tritone', concept: 'int.tritone', hint: 'unstable, splits the octave; the 3rd–7th of a V7' },
-  { id: 'P5', semis: 7, name: 'perfect 5th', concept: 'int.perfect', hint: 'hollow and stable; your violin strings G–D' },
-  { id: 'm6', semis: 8, name: 'minor 6th', concept: 'int.sixths', hint: 'an inverted major 3rd: wide and plaintive' },
-  { id: 'M6', semis: 9, name: 'major 6th', concept: 'int.sixths', hint: 'an inverted minor 3rd: wide and warm' },
-  { id: 'm7', semis: 10, name: 'minor 7th', concept: 'int.sevenths', hint: 'a step short of the octave: bluesy' },
-  { id: 'M7', semis: 11, name: 'major 7th', concept: 'int.sevenths', hint: 'a semitone short of the octave: tense' },
-  { id: 'P8', semis: 12, name: 'octave', concept: 'int.perfect', hint: 'the same note, higher' },
+  { id: 'm2', semis: 1, name: 'segunda menor', concept: 'int.seconds', hint: 'el paso más apretado: una sensible entrando a la tónica' },
+  { id: 'M2', semis: 2, name: 'segunda mayor', concept: 'int.seconds', hint: 'un paso común de escala' },
+  { id: 'm3', semis: 3, name: 'tercera menor', concept: 'int.thirds', hint: 'la base de un acorde menor: más oscura' },
+  { id: 'M3', semis: 4, name: 'tercera mayor', concept: 'int.thirds', hint: 'la base de un acorde mayor: luminosa (cuerdas Sol–Si de la guitarra)' },
+  { id: 'P4', semis: 5, name: 'cuarta justa', concept: 'int.perfect', hint: 'abierta y un poco suspendida; cuerdas Mi–La de la guitarra' },
+  { id: 'TT', semis: 6, name: 'tritono', concept: 'int.tritone', hint: 'inestable, parte la octava; la 3ª–7ª de un V7' },
+  { id: 'P5', semis: 7, name: 'quinta justa', concept: 'int.perfect', hint: 'hueca y estable; las cuerdas Sol–Re de tu violín' },
+  { id: 'm6', semis: 8, name: 'sexta menor', concept: 'int.sixths', hint: 'una 3ª mayor invertida: amplia y quejumbrosa' },
+  { id: 'M6', semis: 9, name: 'sexta mayor', concept: 'int.sixths', hint: 'una 3ª menor invertida: amplia y cálida' },
+  { id: 'm7', semis: 10, name: 'séptima menor', concept: 'int.sevenths', hint: 'a un tono de la octava: blusera' },
+  { id: 'M7', semis: 11, name: 'séptima mayor', concept: 'int.sevenths', hint: 'a un semitono de la octava: tensa' },
+  { id: 'P8', semis: 12, name: 'octava', concept: 'int.perfect', hint: 'la misma nota, más aguda' },
 ];
 const INTERVAL_LEVELS: { set: string[]; dirs: ('asc' | 'desc' | 'harm')[] }[] = [
   { set: ['M3', 'm3', 'P5', 'P8'], dirs: ['asc'] },
@@ -147,7 +151,7 @@ const INTERVAL_LEVELS: { set: string[]; dirs: ('asc' | 'desc' | 'harm')[] }[] = 
   { set: INTERVAL_DEFS.map((d) => d.id), dirs: ['asc', 'desc'] },
   { set: INTERVAL_DEFS.map((d) => d.id), dirs: ['asc', 'desc', 'harm'] },
 ];
-const DIR_WORD = { asc: 'ascending', desc: 'descending', harm: 'together' } as const;
+const DIR_WORD = { asc: 'ascendente', desc: 'descendente', harm: 'simultáneo' } as const;
 
 function intervalCues(root: number, semis: number, dir: 'asc' | 'desc' | 'harm'): Cue[] {
   if (dir === 'harm') return [{ midis: [root, root + semis], start: 0, dur: 1.6 }];
@@ -163,10 +167,10 @@ function intervalQuestion(rng: Rng, level: number, history: Evidence[]): Questio
   const root = int(rng, 55, 84 - def.semis - 7);
   return {
     drill: 'interval', level, item: id, conceptId: def.concept, dimension: 'recognition',
-    prompt: `Which interval? (${DIR_WORD[dir]})`,
+    prompt: `¿Qué intervalo es? (${DIR_WORD[dir]})`,
     cues: intervalCues(root, def.semis, dir),
     answer: id,
-    options: INTERVAL_DEFS.filter((d) => L.set.includes(d.id)).map((d) => ({ id: d.id, label: `${d.id} · ${d.name}` })),
+    options: INTERVAL_DEFS.filter((d) => L.set.includes(d.id)).map((d) => ({ id: d.id, label: `${INTERVAL_ABBR[d.id]} · ${d.name}` })),
     ref: { root, dir },
   };
 }
@@ -174,15 +178,15 @@ function intervalQuestion(rng: Rng, level: number, history: Evidence[]): Questio
 // ---------------------------------------------------------------- Chord qualities
 
 export const CHORD_DEFS: { id: string; semis: number[]; name: string; concept: string; hint: string }[] = [
-  { id: 'maj', semis: [0, 4, 7], name: 'major', concept: 'ch.triads', hint: 'bright and settled' },
-  { id: 'min', semis: [0, 3, 7], name: 'minor', concept: 'ch.triads', hint: 'darker, still stable' },
-  { id: 'dim', semis: [0, 3, 6], name: 'diminished', concept: 'ch.triads', hint: 'compressed, wants to resolve' },
-  { id: 'aug', semis: [0, 4, 8], name: 'augmented', concept: 'ch.triads', hint: 'floating, symmetrical, no clear root' },
-  { id: 'maj7', semis: [0, 4, 7, 11], name: 'major 7th', concept: 'ch.sevenths', hint: 'glossy, the 7th a semitone under the root' },
-  { id: 'dom7', semis: [0, 4, 7, 10], name: 'dominant 7th', concept: 'ch.sevenths', hint: 'has the tritone: wants to move' },
-  { id: 'm7', semis: [0, 3, 7, 10], name: 'minor 7th', concept: 'ch.sevenths', hint: 'soft, minor with an open top' },
-  { id: 'm7b5', semis: [0, 3, 6, 10], name: 'half-diminished (m7♭5)', concept: 'ch.sevenths', hint: 'dark and leaning, the ii of minor' },
-  { id: 'dim7', semis: [0, 3, 6, 9], name: 'diminished 7th', concept: 'ch.sevenths', hint: 'all minor thirds: tense, symmetrical' },
+  { id: 'maj', semis: [0, 4, 7], name: 'mayor', concept: 'ch.triads', hint: 'luminoso y asentado' },
+  { id: 'min', semis: [0, 3, 7], name: 'menor', concept: 'ch.triads', hint: 'más oscuro, pero estable' },
+  { id: 'dim', semis: [0, 3, 6], name: 'disminuido', concept: 'ch.triads', hint: 'comprimido, quiere resolver' },
+  { id: 'aug', semis: [0, 4, 8], name: 'aumentado', concept: 'ch.triads', hint: 'flotante, simétrico, sin fundamental clara' },
+  { id: 'maj7', semis: [0, 4, 7, 11], name: 'séptima mayor (maj7)', concept: 'ch.sevenths', hint: 'brillante, con la 7ª un semitono abajo de la fundamental' },
+  { id: 'dom7', semis: [0, 4, 7, 10], name: 'séptima de dominante (7)', concept: 'ch.sevenths', hint: 'tiene el tritono: quiere moverse' },
+  { id: 'm7', semis: [0, 3, 7, 10], name: 'menor con séptima (m7)', concept: 'ch.sevenths', hint: 'suave, menor con la parte de arriba abierta' },
+  { id: 'm7b5', semis: [0, 3, 6, 10], name: 'semidisminuido (m7♭5)', concept: 'ch.sevenths', hint: 'oscuro e inclinado, el ii del menor' },
+  { id: 'dim7', semis: [0, 3, 6, 9], name: 'séptima disminuida (dim7)', concept: 'ch.sevenths', hint: 'todo terceras menores: tenso, simétrico' },
 ];
 const CHORD_LEVELS = [['maj', 'min'], ['maj', 'min', 'dim', 'aug'], ['maj7', 'dom7', 'm7', 'm7b5'], CHORD_DEFS.map((c) => c.id)];
 
@@ -207,7 +211,7 @@ function chordQuestion(rng: Rng, level: number, history: Evidence[]): Question {
   const notes = voiceChord(root, def.semis, inversion);
   return {
     drill: 'chord', level, item: id, conceptId: def.concept, dimension: 'recognition',
-    prompt: `Which chord quality?${level >= 4 ? ' (may be inverted)' : ''}`,
+    prompt: `¿Qué tipo de acorde es?${level >= 4 ? ' (puede estar invertido)' : ''}`,
     cues: chordCues(notes, level),
     answer: id,
     options: CHORD_DEFS.filter((c) => set.includes(c.id)).map((c) => ({ id: c.id, label: c.name })),
@@ -218,18 +222,18 @@ function chordQuestion(rng: Rng, level: number, history: Evidence[]): Question {
 // ---------------------------------------------------------------- Scale degrees
 
 export const DEGREE_DEFS: { id: string; semis: number; chromatic: boolean; hint: string }[] = [
-  { id: '1', semis: 0, chromatic: false, hint: 'home: complete rest' },
-  { id: '♭2', semis: 1, chromatic: true, hint: 'a dark semitone above home (Phrygian)' },
-  { id: '2', semis: 2, chromatic: false, hint: 'a step above home, wants to fall to 1 or rise to 3' },
-  { id: '♭3', semis: 3, chromatic: true, hint: 'the minor/blue third' },
-  { id: '3', semis: 4, chromatic: false, hint: 'stable and bright: the colour of the major key' },
-  { id: '4', semis: 5, chromatic: false, hint: 'leans down to 3' },
-  { id: '♯4', semis: 6, chromatic: true, hint: 'the Lydian colour, pulls up to 5' },
-  { id: '5', semis: 7, chromatic: false, hint: 'stable but open' },
-  { id: '♭6', semis: 8, chromatic: true, hint: 'borrowed from minor, sighs down to 5' },
-  { id: '6', semis: 9, chromatic: false, hint: 'light and suspended, often falls to 5' },
-  { id: '♭7', semis: 10, chromatic: true, hint: 'the Mixolydian/blues 7th' },
-  { id: '7', semis: 11, chromatic: false, hint: 'the leading tone, pulls hard up to 1' },
+  { id: '1', semis: 0, chromatic: false, hint: 'casa: reposo total' },
+  { id: '♭2', semis: 1, chromatic: true, hint: 'un semitono oscuro arriba de casa (frigio)' },
+  { id: '2', semis: 2, chromatic: false, hint: 'un paso arriba de casa, quiere bajar al 1 o subir al 3' },
+  { id: '♭3', semis: 3, chromatic: true, hint: 'la tercera menor, la blue note' },
+  { id: '3', semis: 4, chromatic: false, hint: 'estable y luminoso: el color de la tonalidad mayor' },
+  { id: '4', semis: 5, chromatic: false, hint: 'se inclina hacia el 3' },
+  { id: '♯4', semis: 6, chromatic: true, hint: 'el color lidio, tira hacia el 5' },
+  { id: '5', semis: 7, chromatic: false, hint: 'estable pero abierto' },
+  { id: '♭6', semis: 8, chromatic: true, hint: 'prestado del menor, suspira hacia el 5' },
+  { id: '6', semis: 9, chromatic: false, hint: 'liviano y suspendido, suele caer al 5' },
+  { id: '♭7', semis: 10, chromatic: true, hint: 'la 7ª mixolidia, la del blues' },
+  { id: '7', semis: 11, chromatic: false, hint: 'la sensible, tira fuerte hacia el 1' },
 ];
 const DEGREE_LEVELS = [['1', '3', '5'], DEGREE_DEFS.filter((d) => !d.chromatic).map((d) => d.id), DEGREE_DEFS.map((d) => d.id)];
 
@@ -242,7 +246,7 @@ function degreeQuestion(rng: Rng, level: number, history: Evidence[]): Question 
   const cad = cadence(tonic);
   return {
     drill: 'degree', level, item: id, conceptId: def.chromatic ? 'h.chromatic-degrees' : 'h.scale-degrees', dimension: 'recognition',
-    prompt: 'After the cadence: which scale degree is the last note?',
+    prompt: 'Después de la cadencia: ¿qué grado de la escala es la última nota?',
     cues: [...cad, { midis: [target], start: cad.at(-1)!.start + 1.6, dur: 1.4 }],
     answer: id,
     options: DEGREE_DEFS.filter((d) => set.includes(d.id)).map((d) => ({ id: d.id, label: d.id })),
@@ -283,7 +287,7 @@ function progressionQuestion(rng: Rng, level: number): Question {
   const { fifths, tonic } = pickKey(rng, 57, 64);
   return {
     drill: 'progression', level, item: seq.join('-'), conceptId: 'h.progressions', dimension: 'recognition',
-    prompt: 'Four chords in a major key; the first is I. Name chords 2–4.',
+    prompt: 'Cuatro acordes en una tonalidad mayor; el primero es el I. Nombrá los acordes 2 a 4.',
     cues: progressionCues(tonic, seq),
     answer: seq.join('-'),
     slots: { count: 4, given: ['I'], options: pool.map((n) => ({ id: n, label: n })) },
@@ -317,7 +321,7 @@ function dictationQuestion(rng: Rng, level: number): Question {
   const tonicChord: Cue = { midis: [tonic - 12, tonic, tonic + 4, tonic + 7], start: 0, dur: 1.1 };
   return {
     drill: 'dictation', level, item: `len${L.length}`, conceptId: 'mel.dictation', dimension: 'recognition',
-    prompt: `Tonic chord, then a ${L.length}-note melody. The first note is given; enter the rest.`,
+    prompt: `Acorde de tónica y después una melodía de ${L.length} notas. La primera ya está; escribí el resto.`,
     cues: [tonicChord, ...midis.map((m, i) => ({ midis: [m], start: 1.5 + i * 0.65, dur: 0.6 }))],
     answer: midis.join(','),
     dictation: { keyFifths: fifths, tonic, first: midis[0], length: L.length, scale: MAJOR },
@@ -339,13 +343,13 @@ function readingQuestion(rng: Rng, level: number, clefs: 'treble' | 'bass' | 'bo
   let midi: number;
   do midi = int(rng, lo, hi);
   while (!NATURAL.has(midi % 12));
-  const letter = name(midi)[0];
+  const letter = fromMidi(midi, 0).step;
   return {
-    drill: 'reading', level, item: `${clef}:${name(midi)}`, conceptId: clef === 'treble' ? 'read.treble' : 'read.bass', dimension: 'execution',
-    prompt: 'Name the note (A–G keys).',
+    drill: 'reading', level, item: `${clef}:${pitchName(fromMidi(midi, 0))}`, conceptId: clef === 'treble' ? 'read.treble' : 'read.bass', dimension: 'execution',
+    prompt: 'Nombrá la nota (teclas A–G del cifrado: C = Do).',
     cues: [{ midis: [midi], start: 0, dur: 1 }],
     answer: letter,
-    options: ['C', 'D', 'E', 'F', 'G', 'A', 'B'].map((l) => ({ id: l, label: l })),
+    options: (['C', 'D', 'E', 'F', 'G', 'A', 'B'] as const).map((l) => ({ id: l, label: `${nota({ step: l, alter: 0 })} (${l})` })),
     reading: { clef, midi },
   };
 }
@@ -371,7 +375,7 @@ function singQuestion(rng: Rng, level: number, history: Evidence[], range: Voice
   const target = reference + semis;
   return {
     drill: 'sing', level, item: id, conceptId: 'voice.pitch', dimension: 'execution',
-    prompt: id === 'P1' ? 'Sing the note you hear, and hold it.' : `Sing a ${INTERVAL_DEFS.find((d) => d.id === id)!.name} above the note you hear, and hold it.`,
+    prompt: id === 'P1' ? 'Cantá la nota que escuchás y sostenela.' : `Cantá ${an(INTERVAL_DEFS.find((d) => d.id === id)!.name)} arriba de la nota que escuchás y sostenela.`,
     cues: [{ midis: [reference], start: 0, dur: 1.5 }],
     answer: String(target),
     sing: { target, reference },
@@ -388,13 +392,13 @@ export function centsOff(detectedMidi: number, target: number): number {
 // ---------------------------------------------------------------- Registry
 
 export const DRILLS: DrillInfo[] = [
-  { kind: 'interval', name: 'Intervals', dimension: 'recognition', description: 'Melodic and harmonic intervals up to the octave.', levels: ['3rds, 5th, octave · ascending', '+ 2nd, 4th, 6th · ascending', 'All · ascending and descending', 'All · also played together'] },
-  { kind: 'chord', name: 'Chord qualities', dimension: 'recognition', description: 'Triads and seventh chords by their sound.', levels: ['Major / minor', 'All triads', 'Seventh chords', 'All, with inversions'] },
-  { kind: 'degree', name: 'Scale degrees', dimension: 'recognition', description: 'A cadence sets the key; name the degree of the next note.', levels: ['1, 3, 5', 'All diatonic degrees', 'Diatonic and chromatic'] },
-  { kind: 'progression', name: 'Progressions', dimension: 'recognition', description: 'Four-chord progressions in major keys.', levels: ['I, IV, V', '+ ii, vi', '+ iii, V7'] },
-  { kind: 'dictation', name: 'Melodic dictation', dimension: 'recognition', description: 'Short melodies after a tonic chord. Answer with 1–8 (scale degrees) or the keyboard.', levels: ['3 notes, steps', '4 notes, steps and 3rds', '5 notes, leaps, wider range'] },
-  { kind: 'reading', name: 'Note reading', dimension: 'execution', description: 'Name notes in treble or bass clef. Answer with the A–G keys.', levels: ['On the staff', 'Up to 2 ledger lines', 'Up to 3 ledger lines'] },
-  { kind: 'sing', name: 'Pitch matching (mic)', dimension: 'execution', description: 'Sing the note, or an interval above it. Pitch is analysed in this tab; nothing is recorded or sent.', levels: ['Unison', '3rd, 4th, 5th, octave', 'Wider choice of intervals'] },
+  { kind: 'interval', name: 'Intervalos', dimension: 'recognition', description: 'Intervalos melódicos y armónicos hasta la octava.', levels: ['3ª, 5ª, octava · ascendentes', '+ 2ª, 4ª, 6ª · ascendentes', 'Todos · ascendentes y descendentes', 'Todos · también simultáneos'] },
+  { kind: 'chord', name: 'Tipos de acorde', dimension: 'recognition', description: 'Tríadas y acordes de séptima por cómo suenan.', levels: ['Mayor / menor', 'Todas las tríadas', 'Acordes de séptima', 'Todos, con inversiones'] },
+  { kind: 'degree', name: 'Grados de la escala', dimension: 'recognition', description: 'Una cadencia fija la tonalidad; nombrá el grado de la nota siguiente.', levels: ['1, 3, 5', 'Todos los grados diatónicos', 'Diatónicos y cromáticos'] },
+  { kind: 'progression', name: 'Progresiones', dimension: 'recognition', description: 'Progresiones de cuatro acordes en tonalidades mayores.', levels: ['I, IV, V', '+ ii, vi', '+ iii, V7'] },
+  { kind: 'dictation', name: 'Dictado melódico', dimension: 'recognition', description: 'Melodías cortas después de un acorde de tónica. Respondé con 1–8 (grados) o con el teclado.', levels: ['3 notas, por grado', '4 notas, grados y 3ª', '5 notas, saltos, registro más amplio'] },
+  { kind: 'reading', name: 'Lectura de notas', dimension: 'execution', description: 'Nombrá notas en clave de Sol o de Fa. Respondé con los botones o con las teclas A–G.', levels: ['Dentro del pentagrama', 'Hasta 2 líneas adicionales', 'Hasta 3 líneas adicionales'] },
+  { kind: 'sing', name: 'Entonación (micrófono)', dimension: 'execution', description: 'Cantá la nota, o un intervalo arriba de ella. La altura se analiza en esta pestaña; no se graba ni se manda nada.', levels: ['Unísono', '3ª, 4ª, 5ª, octava', 'Más variedad de intervalos'] },
 ];
 export const drillInfo = (k: DrillKind) => DRILLS.find((d) => d.kind === k)!;
 
@@ -426,10 +430,10 @@ export function check(q: Question, given: string): Result {
       const g = INTERVAL_DEFS.find((d) => d.id === given);
       const ok = given === q.answer;
       return {
-        score: ok ? 1 : 0, correct: ok, expectedLabel: `${e.id} · ${e.name}`, givenLabel: g ? `${g.id} · ${g.name}` : given,
+        score: ok ? 1 : 0, correct: ok, expectedLabel: `${INTERVAL_ABBR[e.id]} · ${e.name}`, givenLabel: g ? `${INTERVAL_ABBR[g.id]} · ${g.name}` : given,
         explanation: ok
-          ? `${e.name} (${e.semis} semitones): ${e.hint}.`
-          : `It was ${an(e.name)} (${e.semis} semitones), not ${an(g?.name ?? given)} (${g?.semis} semitones). Listen for ${e.hint}.`,
+          ? `${e.name[0].toUpperCase()}${e.name.slice(1)} (${e.semis} semitonos): ${e.hint}.`
+          : `Era ${an(e.name)} (${e.semis} semitonos), no ${an(g?.name ?? given)} (${g?.semis} semitonos). Buscá esto: ${e.hint}.`,
         compareCues: g ? intervalCues(q.ref!.root, g.semis, q.ref!.dir ?? 'asc') : undefined,
       };
     }
@@ -439,7 +443,7 @@ export function check(q: Question, given: string): Result {
       const ok = given === q.answer;
       return {
         score: ok ? 1 : 0, correct: ok, expectedLabel: e.name, givenLabel: g?.name ?? given,
-        explanation: ok ? `${e.name}: ${e.hint}.` : `It was ${e.name} (${e.hint}), not ${g?.name}. ${g ? `${g.name[0].toUpperCase()}${g.name.slice(1)} would be ${g.hint}.` : ''}`,
+        explanation: ok ? `${e.name[0].toUpperCase()}${e.name.slice(1)}: ${e.hint}.` : `Era ${e.name} (${e.hint}), no ${g?.name}. ${g ? `${g.name[0].toUpperCase()}${g.name.slice(1)} sonaría así: ${g.hint}.` : ''}`,
         compareCues: g ? chordCues(voiceChord(q.ref!.root, g.semis, Math.min(q.ref!.inversion ?? 0, g.semis.length - 1)), q.level) : undefined,
       };
     }
@@ -450,8 +454,8 @@ export function check(q: Question, given: string): Result {
       const T = q.dictation!.tonic;
       const k = q.dictation!.keyFifths;
       return {
-        score: ok ? 1 : 0, correct: ok, expectedLabel: `${e.id} (${name(T + e.semis, k)} in ${name(T, k).replace(/\d/, '')} major)`, givenLabel: g?.id ?? given,
-        explanation: ok ? `Degree ${e.id}: ${e.hint}.` : `It was ${e.id}: ${e.hint}. You answered ${g?.id}: ${g?.hint}.`,
+        score: ok ? 1 : 0, correct: ok, expectedLabel: `${e.id} (${name(T + e.semis, k)} en ${name(T, k).replace(/\d/, '')} mayor)`, givenLabel: g?.id ?? given,
+        explanation: ok ? `Grado ${e.id}: ${e.hint}.` : `Era el ${e.id}: ${e.hint}. Respondiste ${g?.id}: ${g?.hint}.`,
         compareCues: g ? [...cadence(T), { midis: [T + g.semis], start: 3.55, dur: 1.4 }] : undefined,
       };
     }
@@ -462,8 +466,8 @@ export function check(q: Question, given: string): Result {
       const score = right / (exp.length - 1);
       return {
         score, correct: score === 1, expectedLabel: exp.join(' – '), givenLabel: got.join(' – '),
-        explanation: score === 1 ? `${exp.join(' – ')}. Follow the bass first, then check major/minor.`
-          : `${right} of ${exp.length - 1} right. It was ${exp.join(' – ')}. Mixing up ${exp.map((n, i) => (got[i] && got[i] !== n ? `${n}/${got[i]}` : '')).filter(Boolean).join(', ')} is common: listen to the bass movement first.`,
+        explanation: score === 1 ? `${exp.join(' – ')}. Seguí primero el bajo y después chequeá mayor/menor.`
+          : `${right} de ${exp.length - 1} bien. Era ${exp.join(' – ')}. Confundir ${exp.map((n, i) => (got[i] && got[i] !== n ? `${n}/${got[i]}` : '')).filter(Boolean).join(', ')} es común: escuchá primero cómo se mueve el bajo.`,
         compareCues: progressionCues(q.dictation!.tonic, got.map((n) => (NUMERALS[n] ? n : 'I'))),
       };
     }
@@ -475,7 +479,7 @@ export function check(q: Question, given: string): Result {
       const score = right / (exp.length - 1);
       return {
         score, correct: score === 1, expectedLabel: exp.map((m) => name(m, k)).join(' '), givenLabel: got.map((m) => name(m, k)).join(' '),
-        explanation: score === 1 ? 'Exactly right.' : `${right} of ${exp.length - 1} notes right. Check the contour first (up or down, step or leap), then the landing notes.`,
+        explanation: score === 1 ? 'Perfecto.' : `${right} de ${exp.length - 1} notas bien. Chequeá primero el contorno (sube o baja, grado o salto) y después las notas de llegada.`,
         compareCues: got.map((m, i) => ({ midis: [m], start: i * 0.65, dur: 0.6 })),
       };
     }
@@ -483,20 +487,20 @@ export function check(q: Question, given: string): Result {
       const ok = given.toUpperCase() === q.answer;
       const n = name(q.reading!.midi);
       return {
-        score: ok ? 1 : 0, correct: ok, expectedLabel: n, givenLabel: given.toUpperCase(),
-        explanation: ok ? `${n}.` : `It's ${n}. ${q.reading!.clef === 'bass' ? 'In the bass clef, anchor on F3 (between the dots, 4th line) or middle C (one ledger line above).' : 'Anchor on G4 (2nd line) or middle C (one ledger line below).'}`,
+        score: ok ? 1 : 0, correct: ok, expectedLabel: n, givenLabel: /^[A-G]$/i.test(given) ? `${nota({ step: given.toUpperCase() as 'C', alter: 0 })} (${given.toUpperCase()})` : given,
+        explanation: ok ? `${n}.` : `Es ${n}. ${q.reading!.clef === 'bass' ? 'En clave de Fa, guiate por el Fa3 (entre los puntos, 4ª línea) o el Do central (una línea adicional arriba).' : 'Guiate por el Sol4 (2ª línea) o el Do central (una línea adicional abajo).'}`,
       };
     }
     case 'sing': {
       const detected = Number(given);
       const target = q.sing!.target;
-      if (!Number.isFinite(detected)) return { score: 0, correct: false, expectedLabel: name(target), givenLabel: '—', explanation: 'No stable pitch was detected.' };
+      if (!Number.isFinite(detected)) return { score: 0, correct: false, expectedLabel: name(target), givenLabel: '—', explanation: 'No se detectó una altura estable.' };
       const c = centsOff(detected, target);
       const score = Math.abs(c) <= 25 ? 1 : Math.abs(c) <= 50 ? 0.5 : 0;
-      const off = Math.abs(c) < 100 ? `${Math.abs(c)} cents ${c > 0 ? 'sharp' : 'flat'}` : `${Math.abs(c / 100).toFixed(1)} semitones ${c > 0 ? 'high' : 'low'}`;
+      const off = Math.abs(c) < 100 ? `${Math.abs(c)} cents ${c > 0 ? 'alto' : 'bajo'}` : `${Math.abs(c / 100).toFixed(1)} semitonos ${c > 0 ? 'arriba' : 'abajo'}`;
       return {
         score, correct: score === 1, expectedLabel: name(target), givenLabel: name(Math.round(detected)),
-        explanation: score === 1 ? `In tune (${off}).` : score === 0.5 ? `Close: ${off}.` : `${off}. Try humming it first, then sing on "ah".`,
+        explanation: score === 1 ? `Afinado (${off}).` : score === 0.5 ? `Cerca: ${off}.` : `${off}. Probá tararearla primero y después cantala en "a".`,
         compareCues: [{ midis: [q.sing!.reference], start: 0, dur: 1 }, { midis: [target], start: 1.1, dur: 1.4 }],
       };
     }

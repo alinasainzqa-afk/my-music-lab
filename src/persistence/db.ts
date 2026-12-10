@@ -109,7 +109,7 @@ export class ProjectRepository {
   /** Refuses to persist a structurally invalid score (errors, not warnings). */
   async save(p: Project): Promise<Project> {
     const errors = validateScore(p.score).filter((i) => i.level === 'error');
-    if (errors.length) throw new Error(`Refusing to save an invalid score: ${errors[0].message}`);
+    if (errors.length) throw new Error(`No se guarda una partitura inválida: ${errors[0].message}`);
     const next = { ...p, title: p.score.title, updatedAt: Date.now() };
     await this.db.projects.put(next);
     return next;
@@ -155,10 +155,10 @@ export class ProjectRepository {
 
   /** Merge a backup in (existing ids are overwritten by the backup copy). */
   async importBackup(b: Backup): Promise<{ projects: number; versions: number }> {
-    if (b?.format !== 'my-music-lab-backup' || ![1, 2, 3].includes(b.version)) throw new Error('Not a My Music Lab backup file');
+    if (b?.format !== 'my-music-lab-backup' || ![1, 2, 3].includes(b.version)) throw new Error('No es un archivo de backup de My Music Lab');
     for (const p of b.projects) {
       const errors = validateScore(p.score).filter((i) => i.level === 'error');
-      if (errors.length) throw new Error(`Backup project "${p.title}" is invalid: ${errors[0].message}`);
+      if (errors.length) throw new Error(`El proyecto "${p.title}" del backup es inválido: ${errors[0].message}`);
     }
     const takes = (b.takes ?? []).map(({ audio, ...t }) => ({ ...t, blob: base64ToBlob(audio, t.mime) }));
     await this.db.transaction('rw', [this.db.projects, this.db.versions, this.db.evidence, this.db.drills, this.db.settings, this.db.ideas, this.db.takes], async () => {
@@ -221,6 +221,7 @@ export interface Take {
 
 export type IdeaKind = 'melody' | 'progression' | 'riff' | 'bass line' | 'rhythm' | 'improvisation' | 'sound' | 'text';
 export const IDEA_KINDS: IdeaKind[] = ['melody', 'progression', 'riff', 'bass line', 'rhythm', 'improvisation', 'sound', 'text'];
+export const IDEA_KIND_LABEL: Record<IdeaKind, string> = { melody: 'melodía', progression: 'progresión', riff: 'riff', 'bass line': 'línea de bajo', rhythm: 'ritmo', improvisation: 'improvisación', sound: 'sonido', text: 'texto' };
 
 export interface Idea {
   id: string;
@@ -314,9 +315,9 @@ export interface MusicianProfile {
 }
 
 export const DEFAULT_PROFILE: MusicianProfile = {
-  background: 'About 8 years of violin, plus guitar; played in ensembles and orchestras. Reads treble clef fluently, solid basic harmony, good relative ear. Returning after about 3 years without regular practice.',
+  background: 'Unos 8 años de violín, además de guitarra; tocó en ensambles y orquestas. Lee clave de Sol con fluidez, armonía básica sólida, buen oído relativo. Vuelve después de unos 3 años sin práctica regular.',
   instruments: [
-    { id: 'violin', years: '~8', note: 'ensembles, orchestras' },
+    { id: 'violin', years: '~8', note: 'ensambles, orquestas' },
     { id: 'guitar', years: '', note: '' },
   ],
   goals: '',

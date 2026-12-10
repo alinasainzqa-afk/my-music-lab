@@ -159,17 +159,17 @@ describe('context exercises', () => {
   });
   it('tasks follow the key: blues in A names C♯ as the 3rd of A7; in B♭ it names D', () => {
     const ex = EXERCISES.find((e) => e.id === 'blues-pentatonic')!;
-    expect(ex.task(ex.progression()).join(' ')).toContain('A7: C♯');
+    expect(ex.task(ex.progression()).join(' ')).toContain('A7: Do♯');
     const bb = ex.progression({ tonic: { step: 'B', alter: -1 }, mode: 'major' });
-    expect(ex.task(bb).join(' ')).toContain('B♭7: D');
-    expect(ex.task(bb).join(' ')).toContain('B♭ D♭ E♭ F A♭');
+    expect(ex.task(bb).join(' ')).toContain('B♭7: Re');
+    expect(ex.task(bb).join(' ')).toContain('Si♭ Re♭ Mi♭ Fa La♭');
   });
   it('bossa exercise finds the secondary dominant and its non-diatonic 3rd', () => {
     const ex = EXERCISES.find((e) => e.id === 'bossa-colour')!;
-    expect(ex.task(ex.progression()).join(' ')).toContain('E7 is the V of the V: its 3rd (G♯) is not in D major');
+    expect(ex.task(ex.progression()).join(' ')).toContain('E7 es el V del V: su 3ª (Sol♯) no está en Re mayor');
   });
   it('cumbia exercise raises the right 7th', () => {
     const ex = EXERCISES.find((e) => e.id === 'cumbia-harmonic-minor')!;
-    expect(ex.task(ex.progression()).join(' ')).toContain('G♯ instead of G');
+    expect(ex.task(ex.progression()).join(' ')).toContain('Sol♯ en vez de Sol');
   });
 });

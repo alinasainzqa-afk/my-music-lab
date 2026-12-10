@@ -87,8 +87,8 @@ export function ScoreView({ musicxml, knownIds, selection, cursorId, playingIds,
 
   return (
     <div className="paper" onMouseDown={onClick}>
-      {error && <div className="render-error">Rendering error: {error}</div>}
-      {loading && !error && <div className="loading">Loading engraving engine…</div>}
+      {error && <div className="render-error">Error al dibujar la partitura: {error}</div>}
+      {loading && !error && <div className="loading">Cargando el motor de partituras…</div>}
       <div ref={host} />
     </div>
   );
