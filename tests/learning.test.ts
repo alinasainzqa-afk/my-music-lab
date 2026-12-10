@@ -285,7 +285,7 @@ describe('learning persistence', () => {
     await repo.saveProgress({ kind: 'interval', level: 2, recent: [1] });
 
     const backup = await new ProjectRepository(db).exportBackup();
-    expect(backup.version).toBe(3); // v3 (Phase 5) still carries the learning data
+    expect(backup.version).toBe(4); // v3 (Phase 5) still carries the learning data
     const db2 = new MusicLabDB(`learn-${Math.random()}`);
     await new ProjectRepository(db2).importBackup(JSON.parse(JSON.stringify(backup)));
     const repo2 = new LearningRepository(db2);

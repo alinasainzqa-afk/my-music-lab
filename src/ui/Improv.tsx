@@ -49,7 +49,7 @@ export function Improv({ creative, learning, onIdeasChanged }: { creative: Creat
 
   useEffect(() => {
     creative.lastJam().then((j) => setJam(j ?? { style: 'blues-shuffle', bpm: STYLES['blues-shuffle'].tempo.default, progression: defaultProgression('blues-shuffle') }));
-    creative.takes().then(setTakes);
+    creative.takes().then((ts) => setTakes(ts.filter((t) => t.source !== 'studio')));
     return () => {
       player.stop();
       if (recorder.current?.active) recorder.current.stop().catch(() => {});
@@ -403,7 +403,7 @@ function TakeList({ takes, setTakes, creative, onIdeasChanged, onNotice, player,
             )}
             <button className="btn sm" onClick={async () => { await creative.saveIdea({ kind: 'improvisation', title: t.title, notes: '', tags: [], takeId: t.id, progression: t.backing?.progression, style: t.backing?.style, bpm: t.backing?.bpm }); onIdeasChanged(); onNotice('Guardado en Composición → Ideas.'); }}>Guardar como idea</button>
             <button className="btn sm" onClick={() => download(t)}>Descargar</button>
-            <button className="btn sm danger" aria-label="Borrar toma" onClick={async () => { if (!confirm(`¿Borrar "${t.title}"? La grabación se elimina de este navegador.`)) return; await creative.deleteTake(t.id); setTakes(takes.filter((x) => x.id !== t.id)); onIdeasChanged(); }}>Borrar</button>
+            <button className="btn sm danger" aria-label="Borrar toma" onClick={async () => { if (!confirm(`¿Borrar "${t.title}"? La grabación se elimina de este navegador.`)) return; try { await creative.deleteTake(t.id); } catch (e) { onNotice((e as Error).message); return; } setTakes(takes.filter((x) => x.id !== t.id)); onIdeasChanged(); }}>Borrar</button>
           </div>
         </div>
       ))}

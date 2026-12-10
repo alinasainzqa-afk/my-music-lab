@@ -6,6 +6,7 @@ import type { DrillKind, DrillProgress, DrillSettings, VoiceRange } from '../lea
 import type { Progression } from '../domain/harmony';
 import type { StyleId } from '../improv/styles';
 import { Evidence, WEIGHT, seedEvidence } from '../learning/skills';
+import type { StudioSession } from '../studio/session';
 
 export type Difficulty = 'beginner' | 'intermediate' | 'advanced' | 'unrated';
 
@@ -49,6 +50,7 @@ export class MusicLabDB extends Dexie {
   settings!: Table<{ key: string; value: unknown }, string>;
   takes!: Table<Take, string>;
   ideas!: Table<Idea, string>;
+  sessions!: Table<StudioSession, string>;
   constructor(name = 'my-music-lab') {
     super(name);
     this.version(1).stores({
@@ -72,6 +74,17 @@ export class MusicLabDB extends Dexie {
       settings: 'key',
       takes: 'id, createdAt',
       ideas: 'id, updatedAt, kind, projectId',
+    });
+    // Phase 6: studio sessions (additive; clips point at takes)
+    this.version(4).stores({
+      projects: 'id, title, updatedAt, genre',
+      versions: 'id, projectId, createdAt',
+      evidence: 'id, conceptId, at, drill, source',
+      drills: 'kind',
+      settings: 'key',
+      takes: 'id, createdAt',
+      ideas: 'id, updatedAt, kind, projectId',
+      sessions: 'id, updatedAt',
     });
   }
 }
@@ -141,7 +154,7 @@ export class ProjectRepository {
     const takes = await this.db.takes.toArray();
     return {
       format: 'my-music-lab-backup',
-      version: 3,
+      version: 4,
       exportedAt: new Date().toISOString(),
       projects: await this.db.projects.toArray(),
       versions: await this.db.versions.toArray(),
@@ -150,18 +163,19 @@ export class ProjectRepository {
       settings: await this.db.settings.toArray(),
       ideas: await this.db.ideas.toArray(),
       takes: await Promise.all(takes.map(async ({ blob, ...t }) => ({ ...t, audio: await blobToBase64(blob) }))),
+      sessions: await this.db.sessions.toArray(),
     };
   }
 
   /** Merge a backup in (existing ids are overwritten by the backup copy). */
   async importBackup(b: Backup): Promise<{ projects: number; versions: number }> {
-    if (b?.format !== 'my-music-lab-backup' || ![1, 2, 3].includes(b.version)) throw new Error('No es un archivo de backup de My Music Lab');
+    if (b?.format !== 'my-music-lab-backup' || ![1, 2, 3, 4].includes(b.version)) throw new Error('No es un archivo de backup de My Music Lab');
     for (const p of b.projects) {
       const errors = validateScore(p.score).filter((i) => i.level === 'error');
       if (errors.length) throw new Error(`El proyecto "${p.title}" del backup es inválido: ${errors[0].message}`);
     }
     const takes = (b.takes ?? []).map(({ audio, ...t }) => ({ ...t, blob: base64ToBlob(audio, t.mime) }));
-    await this.db.transaction('rw', [this.db.projects, this.db.versions, this.db.evidence, this.db.drills, this.db.settings, this.db.ideas, this.db.takes], async () => {
+    await this.db.transaction('rw', [this.db.projects, this.db.versions, this.db.evidence, this.db.drills, this.db.settings, this.db.ideas, this.db.takes, this.db.sessions], async () => {
       await this.db.projects.bulkPut(b.projects);
       await this.db.versions.bulkPut(b.versions);
       if (b.evidence) await this.db.evidence.bulkPut(b.evidence);
@@ -169,6 +183,7 @@ export class ProjectRepository {
       if (b.settings) await this.db.settings.bulkPut(b.settings);
       if (b.ideas) await this.db.ideas.bulkPut(b.ideas);
       if (takes.length) await this.db.takes.bulkPut(takes);
+      if (b.sessions) await this.db.sessions.bulkPut(b.sessions);
     });
     return { projects: b.projects.length, versions: b.versions.length };
   }
@@ -176,8 +191,8 @@ export class ProjectRepository {
 
 export interface Backup {
   format: 'my-music-lab-backup';
-  /** 1 = projects only (Phases 1–3); 2 adds learning data; 3 adds ideas and recordings (audio as base64) */
-  version: 1 | 2 | 3;
+  /** 1 = projects only (Phases 1–3); 2 adds learning data; 3 adds ideas and recordings (audio as base64); 4 adds studio sessions */
+  version: 1 | 2 | 3 | 4;
   exportedAt: string;
   projects: Project[];
   versions: ScoreVersion[];
@@ -186,6 +201,7 @@ export interface Backup {
   settings?: { key: string; value: unknown }[];
   ideas?: Idea[];
   takes?: (Omit<Take, 'blob'> & { audio: string })[];
+  sessions?: StudioSession[];
 }
 
 async function blobToBase64(b: Blob): Promise<string> {
@@ -216,7 +232,8 @@ export interface Take {
   backing?: { style: StyleId; bpm: number; progression: Progression; countIn: boolean };
   /** Seconds from the start of the recording to the first downbeat of the loop */
   offsetSec?: number;
-  source: 'recorded' | 'imported';
+  /** recorded = over a backing track in Improvisation; studio = recorded on a studio track */
+  source: 'recorded' | 'imported' | 'studio';
 }
 
 export type IdeaKind = 'melody' | 'progression' | 'riff' | 'bass line' | 'rhythm' | 'improvisation' | 'sound' | 'text';
@@ -254,13 +271,18 @@ export class CreativeRepository {
     return idea;
   }
 
-  /** Deletes the idea and, if no other idea uses it, its recording. */
+  /** Deletes the idea and, if no other idea or studio session uses it, its recording. */
   async deleteIdea(id: string): Promise<void> {
-    await this.db.transaction('rw', this.db.ideas, this.db.takes, async () => {
+    await this.db.transaction('rw', this.db.ideas, this.db.takes, this.db.sessions, async () => {
       const idea = await this.db.ideas.get(id);
       await this.db.ideas.delete(id);
-      if (idea?.takeId && !(await this.db.ideas.filter((x) => x.takeId === idea.takeId).count())) await this.db.takes.delete(idea.takeId);
+      if (idea?.takeId && !(await this.db.ideas.filter((x) => x.takeId === idea.takeId).count()) && !(await this.sessionsUsing(idea.takeId)).length) await this.db.takes.delete(idea.takeId);
     });
+  }
+
+  /** Titles of the studio sessions with a clip of this recording */
+  async sessionsUsing(takeId: string): Promise<string[]> {
+    return (await this.db.sessions.filter((s) => s.tracks.some((t) => t.clips.some((c) => c.takeId === takeId))).toArray()).map((s) => s.title);
   }
 
   takes(): Promise<Take[]> {
@@ -281,7 +303,10 @@ export class CreativeRepository {
     await this.db.takes.update(id, { title });
   }
 
+  /** Refuses while a studio session still uses the recording (its clips would go silent). */
   async deleteTake(id: string): Promise<void> {
+    const using = await this.sessionsUsing(id);
+    if (using.length) throw new Error(`No se puede borrar: la usa la sesión del Estudio "${using[0]}"${using.length > 1 ? ` (y ${using.length - 1} más)` : ''}. Sacá sus clips primero.`);
     await this.db.transaction('rw', this.db.ideas, this.db.takes, async () => {
       await this.db.takes.delete(id);
       await this.db.ideas.filter((x) => x.takeId === id).modify((x) => void delete x.takeId);
@@ -299,6 +324,41 @@ export class CreativeRepository {
 
   async saveJam(j: { style: StyleId; bpm: number; progression: Progression }): Promise<void> {
     await this.db.settings.put({ key: 'improv.last', value: j });
+  }
+}
+
+// ---------------------------------------------------------------- Studio (Phase 6)
+
+export class StudioRepository {
+  constructor(private db: MusicLabDB) {}
+
+  list(): Promise<StudioSession[]> {
+    return this.db.sessions.orderBy('updatedAt').reverse().toArray();
+  }
+
+  get(id: string): Promise<StudioSession | undefined> {
+    return this.db.sessions.get(id);
+  }
+
+  async save(s: StudioSession): Promise<StudioSession> {
+    const next = { ...s, updatedAt: Date.now() };
+    await this.db.sessions.put(next);
+    return next;
+  }
+
+  /** Deletes the session only; its recordings stay in the pool. */
+  async remove(id: string): Promise<void> {
+    await this.db.sessions.delete(id);
+  }
+
+  /** Measured round-trip latency for studio recordings, ms (null = never calibrated) */
+  async latencyMs(): Promise<number | null> {
+    return ((await this.db.settings.get('studio.latencyMs'))?.value as number | undefined) ?? null;
+  }
+
+  async setLatencyMs(ms: number | null): Promise<void> {
+    if (ms === null) await this.db.settings.delete('studio.latencyMs');
+    else await this.db.settings.put({ key: 'studio.latencyMs', value: ms });
   }
 }
 

@@ -36,13 +36,13 @@ describe('ideas and takes', () => {
     await r.deleteTake(t.id);
     expect((await r.ideas()).find((x) => x.id === i.id)!.takeId).toBeUndefined();
   });
-  it('backup v3 carries ideas and recordings (audio as base64) and restores them byte for byte', async () => {
+  it('backup (v3+) carries ideas and recordings (audio as base64) and restores them byte for byte', async () => {
     const db = fresh();
     const r = new CreativeRepository(db);
     const t = await r.saveTake({ title: 'Take', blob: audio(), mime: 'audio/webm', durationSec: 3, source: 'recorded' });
     await r.saveIdea({ kind: 'improvisation', title: 'Solo', notes: 'good ending', tags: [], takeId: t.id });
     const backup = JSON.parse(JSON.stringify(await new ProjectRepository(db).exportBackup()));
-    expect(backup.version).toBe(3);
+    expect(backup.version).toBe(4);
     expect(typeof backup.takes[0].audio).toBe('string');
     const db2 = fresh();
     await new ProjectRepository(db2).importBackup(backup);

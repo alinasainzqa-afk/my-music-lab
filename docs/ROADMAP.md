@@ -29,11 +29,15 @@ Progression builder (tonal), style-based backing tracks (pattern library per sty
 - **Added:** next-chord suggestions by harmonic function, context exercises that log practice to the Academy, imported sounds as ideas, "develop into a project" with an arranged bass line.
 - **Not included:** latency compensation for takes and recording → notation (both belong with Studio, Phase 6). The music21 service stays deferred: chord-symbol analysis is in TypeScript; melody analysis needs it.
 
-## Phase 6 — Studio  ← next
+## Phase 6 — Studio ✅
 
 Audio import (phone formats), clip timeline, trim, loop, layering, mixer, offline WAV render, REAPER `.RPP` + stems export. Evaluate Tauri for file system and latency.
+- **Added:** recording on a track with count-in and latency calibration (the Phase 5 gap), fades and clip gain, duplicate/split, loop region playback, protection against deleting recordings a session uses.
+- **Tauri:** evaluated and deferred (TD-025).
+- **Not included:** live monitoring, effects, interface selection, MIDI controllers, live looping (PRODUCT_REQUIREMENTS "later").
 
-## Phase 7 — Assistant, discovery, recommendations
+## Phase 7 — Assistant, discovery, recommendations  ← next
+
 Provider adapter with consent and cost display, context builder (project, profile, skills), Rioplatense persona prompt, a curated discovery corpus (local JSON, cited), feedback-scoped recommender.
 
 ## Cross-cutting risks

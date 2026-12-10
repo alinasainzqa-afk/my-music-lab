@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { DrillKind } from '../learning/drills';
-import { CreativeRepository, LearningRepository, MusicLabDB, ProjectRepository } from '../persistence/db';
+import { CreativeRepository, LearningRepository, MusicLabDB, ProjectRepository, StudioRepository } from '../persistence/db';
+import { Studio } from './Studio';
 import { Improv } from './Improv';
 import { Composition } from './Composition';
 import { Academy } from './Academy';
@@ -10,10 +11,9 @@ import { Profile } from './Profile';
 import { Icon } from './icons';
 import { Library } from './Library';
 
-type View = 'library' | 'editor' | 'academy' | 'ear' | 'profile' | 'improv' | 'compose' | { planned: string; phase: string; text: string };
+type View = 'library' | 'editor' | 'academy' | 'ear' | 'profile' | 'improv' | 'compose' | 'studio' | { planned: string; phase: string; text: string };
 
 const PLANNED: { key: string; label: string; icon: keyof typeof Icon; phase: string; text: string }[] = [
-  { key: 'studio', label: 'Estudio', icon: 'studio', phase: 'Fase 6', text: 'Importar grabaciones del celular, recortar, loopear, superponer, mezclar y exportar WAV, más un puente con REAPER.' },
   { key: 'assistant', label: 'Asistente', icon: 'assistant', phase: 'Fase 7', text: 'Un asistente contextual en rioplatense, que se activa solo si querés, más la tarjeta diaria de descubrimiento y tu perfil de gustos.' },
 ];
 
@@ -22,6 +22,7 @@ export function App() {
   const repo = useMemo(() => new ProjectRepository(db), [db]);
   const learning = useMemo(() => new LearningRepository(db), [db]);
   const creative = useMemo(() => new CreativeRepository(db), [db]);
+  const studio = useMemo(() => new StudioRepository(db), [db]);
   const [ideasRev, setIdeasRev] = useState(0);
   const [drill, setDrill] = useState<DrillKind | undefined>(undefined);
   const [learnRev, setLearnRev] = useState(0);
@@ -56,6 +57,7 @@ export function App() {
         <button className={view === 'ear' ? 'active' : ''} title="Entrenamiento auditivo" onClick={() => setView('ear')}><Icon.ear /></button>
         <button className={view === 'improv' ? 'active' : ''} title="Improvisación" onClick={() => setView('improv')}><Icon.improv /></button>
         <button className={view === 'compose' ? 'active' : ''} title="Composición" onClick={() => setView('compose')}><Icon.compose /></button>
+        <button className={view === 'studio' ? 'active' : ''} title="Estudio" onClick={() => setView('studio')}><Icon.studio /></button>
         {PLANNED.map((p) => (
           <button
             key={p.key}
@@ -74,6 +76,7 @@ export function App() {
         {view === 'ear' && <EarTraining learning={learning} initialDrill={drill} onChanged={() => setLearnRev((r) => r + 1)} />}
         {view === 'compose' && <Composition repo={repo} creative={creative} refreshKey={ideasRev} onOpenProject={open} onJam={() => setView('improv')} />}
         {view === 'improv' && <Improv creative={creative} learning={learning} onIdeasChanged={() => setIdeasRev((r) => r + 1)} />}
+        {view === 'studio' && <Studio creative={creative} studio={studio} />}
         {view === 'profile' && <Profile learning={learning} onChanged={() => setLearnRev((r) => r + 1)} />}
         {view === 'editor' && projectId && <Editor key={projectId} repo={repo} projectId={projectId} onClose={() => setView('library')} />}
         {isPlanned && (

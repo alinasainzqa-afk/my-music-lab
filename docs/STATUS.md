@@ -3,7 +3,9 @@
 _Last updated: 2026-12-10_
 
 ## Current phase
-**Phase 5: improvisation and composition. Complete.** Not included, by decision (see ROADMAP): turning a recording into notation, latency compensation for takes, and the music21 service (Roman-numeral analysis of chord symbols is done in TypeScript; analysing melodies still needs it).
+**Phase 6: Studio. Complete.** Not included, by decision (see ROADMAP): live input monitoring and effects, audio-interface/ASIO selection, MIDI controllers, recording while looping, and the Tauri desktop shell (evaluated, deferred: TD-025). The REAPER `.rpp` is written from the documented text format and checked structurally in tests, but has not been opened in a real REAPER yet.
+
+Phase 5 is complete; not included there: recording → notation, latency compensation for Improvisation takes (Studio takes are compensated), and the music21 service.
 
 Phases 3 and 4 are complete (Phase 4 with dictation answered on an on-screen keyboard rather than in the score editor).
 
@@ -50,12 +52,20 @@ Phases 3 and 4 are complete (Phase 4 with dictation answered on an on-screen key
 | **P5** Idea board: text, progression, riff, melody, bass line, rhythm, improvisation and imported sounds (phone audio). Develop a progression into a project (chord symbols, melody staff, optional arranged bass line, repeats), or attach ideas to projects | `form.test.ts`, `creative.test.ts`, e2e |
 | **P5** Song form: sections as rehearsal marks (engraved, MusicXML round trip), with notes per section; insert, duplicate, move and delete sections together with their music, chords, repeats and endings; undo in the form view; chords of each section shown with numerals; "jam over it" sends a section to Improvisation | `form.test.ts` (incl. Verovio), e2e |
 | **P5** Backup v3 includes ideas and recordings (audio as base64); v1 and v2 still import | `creative.test.ts` |
+| **P6** Studio sessions: tracks with clips over recordings (imported, recorded in Improvisation or in the Studio). Move (also to another track), trim both edges, split at the cursor, duplicate, loop a region N times, clip gain and fades; snap to an eighth-note grid; undo/redo; autosaved | `studio.test.ts` (every edit keeps each sample where it was), e2e |
+| **P6** Import of phone audio (whatever the browser decodes: m4a/AAC, mp3, wav, ogg/opus, webm, flac), one track per file, waveform overview | e2e (stereo WAV), browser |
+| **P6** Mixer: volume, pan (Web Audio StereoPanner law), mute, solo, master; real-time playback from the cursor, loop region (cycle), metronome | `studio.test.ts`, browser |
+| **P6** Offline mixdown to WAV (16/24-bit) in TypeScript with the same events, envelopes, gains and pan law as playback; peak and clipping reported | `studio.test.ts` (exact samples), e2e (silence before the clip, tone after, L ≠ R, length) |
+| **P6** Bundle for REAPER or any DAW (ZIP): .rpp with one item per clip pass, sources as WAV, a stem per track, the mixdown | `studio.test.ts`, e2e (small session) |
+| **P6** Recording on an armed track with a one-bar count-in through an AudioWorklet capture (raw input, no monitoring); the count-in is trimmed and the take is moved back by the measured latency | e2e (fake microphone) |
+| **P6** Latency calibration: 8 clicks through the speakers, recorded by the same capture path; median delay, refused when clicks are missing or inconsistent; or set by hand | `studio.test.ts` (synthetic recordings); not yet run with real speakers and microphone |
+| **P6** A recording used by a session cannot be deleted (it would go silent); backup v4 includes sessions | `studio.test.ts`, e2e |
 | Playback (Tone.js) with highlight, mute/solo/volume/pan, play from cursor (repeat-aware) | browser |
 | Local persistence (IndexedDB), autosave, named versions, JSON backup/restore; projects can carry import provenance | tests, browser reload |
 | SVG export, PDF via print dialog (A4 engraved pages) | browser |
 
 ## Planned modules (visible in the nav rail, clearly marked "Planned")
-Studio, assistant/discovery. The taste profile section on the Profile screen is marked "Planned · Phase 7".
+Assistant/discovery. The taste profile section on the Profile screen is marked "Planned · Phase 7".
 
 ## Known limitations
 - One voice per staff. No tuplets or lyrics. Key, meter and tempo are global.
@@ -69,6 +79,8 @@ Studio, assistant/discovery. The taste profile section on the Profile screen is 
 - PDF/image (OMR) and audio transcription are not started (needs the Python 3.12 service).
 - Improvisation: the band is synthesized (recognisable, not realistic). Everything is in 4/4 (cumbia is written as two bars of 2/4). Takes are not latency-compensated, so with Bluetooth or a slow audio driver they sit late against the band; use wired headphones. Changing the tempo while recording is allowed, but "play with band" re-aligns at the take's original tempo.
 - Composition: melody, riff and rhythm ideas are text, audio or a linked project; there is no notation inside an idea card. Recording → notation is not implemented. Form-view undo lasts for the session (versions in the editor are the durable history).
+- Studio: no input monitoring (you hear the mix, not your microphone: use headphones). No effects, no interface/channel selection (the browser's default input, mono), no recording while the loop region cycles. Overlapping clips on one track both sound (no take lanes or crossfades). Sample-accurate positions, but the timeline is in seconds: changing the tempo does not move clips. Latency calibration needs speakers and a microphone that hears them; with Bluetooth the latency can drift and calibration may refuse.
+- Exports of several MB: Chromium asks before a second download from the same tab ("download multiple files"). In this e2e environment Edge cancels downloads above a few MB, so the e2e checks the bundle with a short session and the large-file path only in unit tests.
 - Learning: singing has been verified only with synthetic signals, not with a real microphone and voice. Instrument execution (violin/guitar/bass) is self-logged: the app does not listen to you play yet. Drill audio uses synth timbres. Dictation is answered on an on-screen keyboard or with degree keys (1–8), not in the score editor. There is no harmonic analysis of your own scores (that needs music21).
 
 ## Known bugs
@@ -98,11 +110,12 @@ Found and fixed in Phase 3:
 - Data saved before the Spanish UI (seeded self-assessment notes, part names such as "Bass – root – fifth" in existing projects) keeps its English text; only new data is written in Spanish.
 
 ## Architectural decisions
-See `TECHNICAL_DECISIONS.md` (TD-001 … TD-023).
+See `TECHNICAL_DECISIONS.md` (TD-001 … TD-025).
 
 ## Next recommended tasks
-1. Try the backing tracks and a take with your own instrument and headphones; adjust style patterns and volumes by ear.
-2. Phase 6: Studio (import phone audio, clip timeline, trim/loop/layer, mixer, WAV render), which also brings latency calibration for takes.
-3. Python 3.12 + music21 service, to analyse melodies in your scores (key, phrase harmony) and to suggest chords for a melody.
-4. Try the drills with a real microphone and voice, and tune the hold detector if needed.
-5. Notation follow-ups when a lesson or arrangement needs them: tuplets, lyrics, mid-score key/meter changes.
+1. Try the Studio with your own phone recordings and instrument: calibrate the latency with speakers, record over an imported take with headphones, and open the REAPER bundle in REAPER to confirm the .rpp.
+2. Use the Studio's latency calibration for Improvisation takes too (they still go through MediaRecorder without compensation).
+3. Phase 7: assistant (opt-in, with consent and cost shown), discovery card and taste profile.
+4. Python 3.12 + music21 service, to analyse melodies in your scores (key, phrase harmony) and to suggest chords for a melody.
+5. Try the drills with a real microphone and voice, and tune the hold detector if needed.
+6. Notation follow-ups when a lesson or arrangement needs them: tuplets, lyrics, mid-score key/meter changes.

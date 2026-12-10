@@ -50,6 +50,6 @@ docs/             product and architecture docs
 ```
 
 ## Growth path
-- **Studio (Phase 6):** a separate `src/studio` domain (audio clips, tracks, loops) that shares the transport clock with score playback. Offline mixdown through `OfflineAudioContext`.
+- **Studio (Phase 6):** a separate `src/studio` domain (sessions, tracks, clips, loops; pure) and `engine/studio.ts` (its own Web Audio context for playback, AudioWorklet capture and latency calibration). The mixdown is computed in TypeScript from the same event plan as playback (TD-024); exports are WAV and a ZIP with a REAPER .rpp. Score playback and the studio do not share a clock yet.
 - **Analysis service:** `services/analysis` (FastAPI) behind a `AnalysisProvider` interface. The UI degrades gracefully when it is not running.
 - **Desktop:** wrap in Tauri when we need real file access, sidecar processes (Python, Audiveris) or audio-interface work.
